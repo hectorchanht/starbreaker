@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#000000" />
+<title>破軍 STARBREAKER</title>
+<meta name="description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="破軍 STARBREAKER｜玉降 JadeFall" />
+<meta property="og:description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://starbreaker.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://starbreaker.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="破軍 STARBREAKER logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="破軍 STARBREAKER｜玉降 JadeFall" />
+<meta name="twitter:description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://starbreaker.dawnstudio.app/og.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --jade:#3ecf9a; --jade-dim:#1d7a5c; --bronze:#c9963c; --bronze-hi:#f0c268;
+    --ink:#0b100e; --panel:#131a17; --panel2:#1a2420; --text:#eef5f0; --muted:#9db8ab;
+    --danger:#ff5a4e; --crit:#ffd23e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);
+    font-family:"IBM Plex Mono",ui-monospace,monospace; touch-action:none; overscroll-behavior:none;}
+  button{min-height:44px;}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column;}
+  /* HUD */
+  #hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;
+    display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:5;}
+  .hudrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(10,16,13,.82);border:1px solid #35524a;
+    border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap;}
+  .pill b{font-size:15px;}
+  .pill.jade{border-color:var(--jade-dim);color:#c9f5e3;} .pill.jade b{color:var(--jade);}
+  .pill.gold{border-color:#7a5c1e;color:#ffe9b0;} .pill.gold b{color:var(--bronze-hi);}
+  .pill.red{border-color:#7a2b24;color:#ffc9c4;} .pill.red b{color:var(--danger);}
+  .pill.dim{color:var(--muted);font-weight:500;}
+  #hpwrap{flex:1;min-width:120px;max-width:340px;height:20px;background:rgba(10,16,13,.82);border:1px solid #35524a;border-radius:999px;overflow:hidden;position:relative;}
+  #hpbar{height:100%;width:100%;background:linear-gradient(90deg,#1d7a5c,var(--jade));transition:width .18s ease;}
+  #hpbar.low{background:linear-gradient(90deg,#8c231c,var(--danger));}
+  #hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000;}
+  #combo{margin-left:auto;font-family:"DotGothic16",sans-serif;font-size:15px;}
+  #combo.hot{border-color:var(--crit);color:#fff3c4;box-shadow:0 0 14px rgba(255,210,62,.35);}
+  #combo b{font-size:20px;color:var(--crit);}
+  #stage{position:relative;flex:1;}
+  canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  /* centre reticle */
+  #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:4;opacity:.85;}
+  #reticle::before,#reticle::after{content:"";position:absolute;background:var(--jade);}
+  #reticle::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,100% 32%,0 32%,0 68%,100% 68%,100% 100%,0 100%);}
+  #reticle::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%);}
+  #vig{position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 90px rgba(0,0,0,.55);}
+  #hurt{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,40,30,.45));opacity:0;transition:opacity .35s;}
+  /* wave banner */
+  #banner{position:absolute;left:0;right:0;top:24%;text-align:center;pointer-events:none;z-index:6;opacity:0;transform:scale(.92);transition:opacity .25s,transform .25s;}
+  #banner.show{opacity:1;transform:scale(1);}
+  #banner .big{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,8vw,58px);color:#fff;text-shadow:3px 3px 0 var(--jade-dim),-2px -2px 0 #000,0 0 26px rgba(62,207,154,.5);letter-spacing:.06em;}
+  #banner .sub{margin-top:6px;font-size:14px;color:var(--bronze-hi);font-weight:700;letter-spacing:.14em;}
+  /* touch controls */
+  #touch{position:absolute;inset:auto 0 0 0;padding:0 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none;}
+  #stick{width:118px;height:118px;border-radius:50%;background:rgba(16,24,20,.55);border:1.5px solid rgba(62,207,154,.45);position:relative;pointer-events:auto;flex:none;}
+  #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(62,207,154,.28);border:1.5px solid var(--jade);transform:translate(-50%,-50%);}
+  #stickLabel{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.2em;}
+  #btns{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto;}
+  #atkBtn{width:96px;height:96px;border-radius:50%;border:2px solid var(--bronze-hi);background:radial-gradient(circle at 35% 30%,#5a431a,#2a1f0c 75%);color:#ffe9b0;
+    font-family:"DotGothic16",sans-serif;font-size:40px;line-height:1;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  #atkBtn:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
+  #atkBtn small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;margin-top:2px;color:var(--bronze-hi);}
+  #dashBtn{width:64px;height:44px;border-radius:999px;border:1.5px solid #35524a;background:rgba(16,24,20,.7);color:#c9f5e3;font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;}
+  #hint{position:absolute;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;
+    font-size:12px;color:var(--muted);background:rgba(10,16,13,.7);padding:5px 12px;border-radius:999px;border:1px solid #2a3d36;white-space:nowrap;}
+  @media (pointer:fine){ #hint{display:block;} }
+  @media (pointer:coarse){ #hint{display:none;} }
+  /* overlays */
+  .screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,7,.78);backdrop-filter:blur(3px);}
+  .card{background:var(--panel);border:1.5px solid #35524a;border-radius:14px;max-width:520px;width:100%;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);}
+  .card h1{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,7vw,46px);margin:0;line-height:1.05;letter-spacing:.03em;}
+  .card h1 .en{display:block;font-size:15px;letter-spacing:.34em;color:var(--bronze-hi);margin-top:6px;font-family:"IBM Plex Mono",monospace;font-weight:700;}
+  .card p{color:var(--muted);font-size:14px;line-height:1.65;margin:12px 0 0;}
+  .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .cta{margin-top:18px;width:100%;border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;border-radius:10px;
+    font-family:"DotGothic16",sans-serif;font-size:24px;padding:12px;cursor:pointer;letter-spacing:.08em;}
+  .cta:active{transform:scale(.98);}
+  .recgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+  .rec{background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 12px;}
+  .rec .k{font-size:11px;color:var(--muted);letter-spacing:.14em;}
+  .rec .v{font-size:26px;font-weight:700;margin-top:2px;}
+  .rec .v small{font-size:13px;color:var(--muted);font-weight:500;}
+  #overTitle{color:#ffb3ad;}
+  .hidden{display:none !important;}
+  #muteBtn{pointer-events:auto;cursor:pointer;}
+  /* language switcher */
+  .langbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .langbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
+  .langbtn{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #35524a;background:rgba(10,16,13,.6);color:var(--muted);
+    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.02em;}
+  .langbtn.on{border-color:var(--bronze-hi);color:#ffe9b0;background:rgba(90,67,26,.45);}
+  /* ---------- 全動畫化：標題 / 轉場 / 獎勵儀式 ---------- */
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96);}to{opacity:1;transform:none;}}
+  .screen:not(.hidden) .card{animation:cardIn .45s cubic-bezier(.2,1.2,.3,1) both;}
+  @keyframes titlePulse{0%,100%{text-shadow:0 0 0 rgba(62,207,154,0);}50%{text-shadow:0 0 22px rgba(62,207,154,.55);}}
+  #startScreen .card h1{animation:titlePulse 2.6s ease-in-out infinite;}
+  .cta{position:relative;overflow:hidden;}
+  .cta::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:ctaShine 2.8s ease-in-out infinite;}
+  @keyframes ctaShine{0%,55%{left:-50%;}85%,100%{left:110%;}}
+  @keyframes recIn{from{opacity:0;transform:translateY(12px) scale(.92);}to{opacity:1;transform:none;}}
+  #overScreen:not(.hidden) .rec{animation:recIn .5s cubic-bezier(.2,1.4,.3,1) both;}
+  #overScreen:not(.hidden) .rec:nth-child(2){animation-delay:.1s}
+  #overScreen:not(.hidden) .rec:nth-child(3){animation-delay:.2s}
+  #overScreen:not(.hidden) .rec:nth-child(4){animation-delay:.3s}
+  /* reward ceremony — 逐件彈出，最好嗰件壓軸 */
+  #rewardScreen{background:rgba(5,9,7,.55);}
+  .rw-head{font-family:"DotGothic16",sans-serif;font-size:clamp(28px,6vw,40px);text-align:center;letter-spacing:.05em;}
+  .rw-sub{text-align:center;color:var(--bronze-hi);font-weight:700;letter-spacing:.3em;font-size:12px;margin-top:4px;}
+  #rwItems{margin-top:16px;display:flex;flex-direction:column;gap:8px;min-height:132px;}
+  .rw-item{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 14px;opacity:0;}
+  .rw-item .k{font-size:13px;color:var(--muted);letter-spacing:.1em;}
+  .rw-item .v{font-size:26px;font-weight:700;}
+  .rw-item.pop{animation:rwPop .4s cubic-bezier(.2,1.7,.35,1) forwards;}
+  @keyframes rwPop{0%{opacity:0;transform:scale(.55) translateY(14px);}100%{opacity:1;transform:none;}}
+  .rw-item.best{border-color:var(--bronze-hi);background:linear-gradient(180deg,#3a2c10,#241a08);box-shadow:0 0 18px rgba(240,194,104,.35);}
+  .rw-item.best .k{color:#ffe9b0;} .rw-item.best .v{color:var(--crit);font-size:32px;}
+  .rw-skip{margin-top:14px;font-size:17px;padding:8px;}
+  @media (prefers-reduced-motion: reduce){
+    .screen:not(.hidden) .card, #startScreen .card h1, .cta::after, #overScreen:not(.hidden) .rec, .rw-item.pop{animation:none !important;}
+    .rw-item{opacity:1;}
+  }
+  /* one-screen law: cards never push the page into scrolling, any language */
+  .screen{overflow:hidden;}
+  .card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;}
+  @media (max-height:660px){
+    .card{padding:14px 16px;}
+    .card h1{font-size:30px;}
+    .card p{font-size:12.5px;margin-top:8px;line-height:1.55;}
+    .rules{margin-top:10px;}
+    .cta{margin-top:12px;font-size:20px;padding:9px;}
+    .langbar{margin-bottom:8px;}
+    .rec .v{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="vig"></div><div id="hurt"></div><div id="reticle"></div>
+
+    <div id="hud">
+      <div class="hudrow">
+        <span class="pill gold">破軍 <b>STARBREAKER</b></span>
+        <span class="pill jade" id="wavePill"><span id="wavePre">第 </span><b id="waveNum">1</b><span id="wavePost"> 波</span></span>
+        <span class="pill dim"><span id="leftLbl">殘獸</span> <b id="leftNum" style="color:#eef5f0">0</b></span>
+        <span class="pill" id="combo"><span id="comboLbl">連撃</span> <b id="comboNum">0</b></span>
+      </div>
+      <div class="hudrow">
+        <div id="hpwrap"><div id="hpbar"></div><div id="hptext">命 100 / 100</div></div>
+        <span class="pill jade"><span id="killLbl">討伐</span> <b id="killNum">0</b></span>
+        <span class="pill gold"><span id="bestLbl">最大連撃</span> <b id="bestCombo">0</b></span>
+        <button class="pill" id="muteBtn" aria-label="靜音切換">音 ON</button>
+      </div>
+      <div class="hudrow">
+        <span class="pill dim" id="weaponPill">武器 破軍大薙刀</span>
+        <span class="pill dim"><span id="dmgLbl">一撃</span> <b style="color:#eef5f0" id="dmgPill">34</b> · <span id="rangeLbl">範圍</span> <b style="color:#eef5f0">3.4m</b> · <span id="arcLbl">弧</span> <b style="color:#eef5f0">130°</b></span>
+        <span class="pill dim" id="timePill">00:00</span>
+      </div>
+    </div>
+
+    <div id="banner"><div class="big" id="bannerBig">第一波</div><div class="sub" id="bannerSub">WAVE 1 — 獸潮來襲</div></div>
+    <div id="hint">WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走</div>
+
+    <div id="touch">
+      <div id="stick"><div id="stickKnob"></div><div id="stickLabel">移動</div></div>
+      <div id="btns">
+        <button id="dashBtn">疾走</button>
+        <button id="atkBtn">破<small id="atkSub">SWEEP</small></button>
+      </div>
+    </div>
+
+    <!-- START -->
+    <div class="screen" id="startScreen">
+      <div class="card">
+        <div class="langbar" role="group" aria-label="Language">
+          <span class="lk">LANGUAGE</span>
+          <button class="langbtn" data-lang="zh">繁體中文</button>
+          <button class="langbtn" data-lang="en">English</button>
+          <button class="langbtn" data-lang="ja">日本語</button>
+          <button class="langbtn" data-lang="ko">한국어</button>
+        </div>
+        <h1>破軍<span class="en">STARBREAKER</span></h1>
+        <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
+        <div class="rules">
+          <span class="pill jade"><span id="ruleHitLbl">一撃</span> <b>34</b></span>
+          <span class="pill"><span id="ruleComboLbl">連撃加成</span> <b id="ruleComboVal">每10連 +2</b></span>
+          <span class="pill red"><span id="ruleBiteLbl">獸咬</span> <b id="ruleBiteVal">先亮牙 0.5s 先落口</b></span>
+          <span class="pill gold"><span id="ruleWaveLbl">波次</span> <b id="ruleWaveVal">愈深愈密</b></span>
+        </div>
+        <p style="font-size:12.5px" id="controlsP">操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。</p>
+        <button class="cta" id="startBtn">出陣 — 第一波</button>
+      </div>
+    </div>
+
+    <!-- WAVE CLEAR — REWARD CEREMONY -->
+    <div class="screen hidden" id="rewardScreen">
+      <div class="card">
+        <div class="rw-head" id="rwTitle">第一波 討伐完了</div>
+        <div class="rw-sub">WAVE CLEAR</div>
+        <div id="rwItems"></div>
+        <button class="cta rw-skip" id="rwSkip">跳過 ▸</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div class="screen hidden" id="overScreen">
+      <div class="card">
+        <div class="langbar" role="group" aria-label="Language">
+          <span class="lk">LANGUAGE</span>
+          <button class="langbtn" data-lang="zh">繁體中文</button>
+          <button class="langbtn" data-lang="en">English</button>
+          <button class="langbtn" data-lang="ja">日本語</button>
+          <button class="langbtn" data-lang="ko">한국어</button>
+        </div>
+        <h1 id="overTitle">力盡<span class="en" id="overSub">STAR DOWN — 本局討伐記錄</span></h1>
+        <div class="recgrid">
+          <div class="rec"><div class="k" id="recKillsK">討伐 KILLS</div><div class="v" id="rKills">0</div></div>
+          <div class="rec"><div class="k" id="recWaveK">到達波次 WAVE</div><div class="v" id="rWave">1</div></div>
+          <div class="rec"><div class="k" id="recComboK">最大連撃 MAX COMBO</div><div class="v" id="rCombo">0 <small>連</small></div></div>
+          <div class="rec"><div class="k" id="recTimeK">生存時間 SURVIVED</div><div class="v" id="rTime">00:00</div></div>
+        </div>
+        <p id="overLine">獸潮退去，星墜於野。</p>
+        <button class="cta" id="retryBtn">再戰 — 重返第一波</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 破軍 STARBREAKER — first-person Musou slice ============
+   Printed = computed: every number shown (damage, bite, HP, combo bonus)
+   is the exact value applied in the same frame. No hidden rolls.        */
+var cv = document.getElementById('game'), ctx = cv.getContext('2d');
+var W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(window.devicePixelRatio||1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+window.addEventListener('resize', resize);
+
+/* ---------- audio (procedural, WebAudio) ---------- */
+var AC = null, muted = false;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function blip(freq, dur, type, vol, slide){ if(muted) return; var a=audio(); if(!a) return; var o=a.createOscillator(), g=a.createGain(); o.type=type||'square'; o.frequency.setValueAtTime(freq, a.currentTime); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide), a.currentTime+dur); g.gain.setValueAtTime(vol||.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime+dur); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+dur); }
+function noiseBurst(dur, vol, freq){ if(muted) return; var a=audio(); if(!a) return; var n=a.sampleRate*dur, buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n); var s=a.createBufferSource(); s.buffer=buf; var f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||900; var g=a.createGain(); g.gain.value=vol||.2; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }
+function sSwing(){ noiseBurst(.14,.20,1400); }
+function sHit(crit){ blip(crit?320:170,.09,'square',crit?.22:.16,-90); noiseBurst(.07,crit?.26:.16,500); }
+function sDie(){ blip(90,.28,'sawtooth',.18,-55); noiseBurst(.22,.16,300); }
+function sBite(){ blip(120,.16,'sawtooth',.2,-60); }
+function sWave(){ blip(392,.12,'square',.12); setTimeout(function(){blip(523,.12,'square',.12);},110); setTimeout(function(){blip(784,.2,'square',.14);},220); }
+
+/* ---------- i18n: 繁體中文 / English / 日本語 / 한국어 ----------
+   Covers every UI string. The Japanese onomatopoeia impact layer
+   (ドン！ バキッ ズバッ ガブッ …) is shared combat language and is
+   NEVER translated. Numbers, pills and icons are language-neutral. */
+var I18N = {
+  zh: { htmlLang:'zh-Hant',
+    wavePre:'第 ', wavePost:' 波', left:'殘獸', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
+    soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範圍', arc:'弧',
+    move:'移動', dash:'疾走', atkSub:'SWEEP', crit:'暴 ',
+    hint:'WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走',
+    intro:'第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。',
+    ruleHit:'一撃', ruleCombo:'連撃加成', ruleComboVal:'每10連 +2', ruleBite:'獸咬', ruleBiteVal:'先亮牙 0.5s 先落口', ruleWave:'波次', ruleWaveVal:'愈深愈密',
+    controls:'操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。',
+    start:'出陣 — 第一波', retry:'再戰 — 重返第一波',
+    bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 獸 ' + n + ' 頭 · HP ×' + mul; },
+    overTitle:'力盡', overSub:'STAR DOWN — 本局討伐記錄',
+    recKills:'討伐 KILLS', recWave:'到達波次 WAVE', recCombo:'最大連撃 MAX COMBO', recTime:'生存時間 SURVIVED', comboUnit:'連',
+    over1:function(w,k,c){ return '破軍之星，墜於第 ' + w + ' 波獸潮 —— 討伐 ' + k + '，其名入冊。'; },
+    over2:function(w,k,c){ return '獸潮退去，星墜於野。討伐 ' + k + ' 頭，連撃最長 ' + c + '。'; },
+    over3:function(w,k,c){ return '初陣力盡。記住：獸亮牙嗰 0.5 秒，行開就唔會俾佢咬到。'; },
+    rwClear:'討伐完了', rwKills:'本波討伐', rwCombo:'最大連撃', rwHeal:'命回復', rwSkip:'跳過 ▸'
+  },
+  en: { htmlLang:'en',
+    wavePre:'WAVE ', wavePost:'', left:'LEFT', combo:'COMBO', hp:'HP', kills:'KILLS', best:'MAX COMBO',
+    soundOn:'SOUND ON', soundOff:'SOUND OFF', weapon:'WEAPON · GREAT NAGINATA', dmg:'DMG', range:'RANGE', arc:'ARC',
+    move:'MOVE', dash:'DASH', atkSub:'SWEEP', crit:'CRIT ',
+    hint:'WASD move · drag mouse / ←→ turn · click / Space BREAK (wide sweep) · Shift dash',
+    intro:'First-person musou mowing. The beast tide pours in from every side; you hold one great naginata and one word — <b style="color:#ffd23e">破 (BREAK)</b>. One wide sweep shatters everything inside the arc; the higher your combo, the harder you hit. Stand firm, turn, break.',
+    ruleHit:'PER HIT', ruleCombo:'COMBO BONUS', ruleComboVal:'+2 per 10 combo', ruleBite:'BITE', ruleBiteVal:'fangs flash 0.5s first', ruleWave:'WAVES', ruleWaveVal:'deeper = denser',
+    controls:'Controls: left stick / WASD to move · drag the right half of the screen to turn · BREAK button / click / Space to attack. Step away during the 0.5s fang flash and the bite misses — hits are judged by distance, and the printed number is exactly what is dealt.',
+    start:'DEPLOY — WAVE 1', retry:'FIGHT AGAIN — BACK TO WAVE 1',
+    bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — ' + n + ' BEASTS · HP ×' + mul; },
+    overTitle:'FALLEN', overSub:'STAR DOWN — RUN RECORD',
+    recKills:'KILLS', recWave:'WAVE REACHED', recCombo:'MAX COMBO', recTime:'SURVIVED', comboUnit:'HITS',
+    over1:function(w,k,c){ return 'The Starbreaker fell in wave ' + w + ' — ' + k + ' kills. The name enters the record.'; },
+    over2:function(w,k,c){ return 'The tide recedes; the star falls on the wild field. ' + k + ' kills, longest combo ' + c + '.'; },
+    over3:function(w,k,c){ return 'First sortie, spent. Remember: step away in the 0.5s the fangs flash, and the bite cannot land.'; },
+    rwClear:'WAVE CLEARED', rwKills:'WAVE KILLS', rwCombo:'MAX COMBO', rwHeal:'HP RESTORED', rwSkip:'SKIP ▸'
+  },
+  ja: { htmlLang:'ja',
+    wavePre:'第 ', wavePost:' 波', left:'残獣', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
+    soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範囲', arc:'弧',
+    move:'移動', dash:'疾走', atkSub:'スイープ', crit:'会心 ',
+    hint:'WASD 移動 · マウスドラッグ / ←→ 旋回 · クリック / スペース 破（広掃）· Shift 疾走',
+    intro:'一人称無双の草刈り。獣の潮は四方から押し寄せ、あなたの手には大薙刀と一文字 —— <b style="color:#ffd23e">破</b>。広掃一閃、弧の中の獣はすべて砕ける。連撃が伸びるほど威力も増す。構えて、振り向いて、破れ。',
+    ruleHit:'一撃', ruleCombo:'連撃ボーナス', ruleComboVal:'10連ごとに +2', ruleBite:'牙咬み', ruleBiteVal:'牙が光る 0.5s が先', ruleWave:'ウェーブ', ruleWaveVal:'深いほど密',
+    controls:'操作：左スティック / WASD で移動 · 画面右半分をドラッグで旋回 · 破ボタン / クリック / スペースで攻撃。牙が光る 0.5 秒の間に離れれば噛まれない —— 当たり判定は距離、表示された数字がそのままダメージ。',
+    start:'出陣 — 第一波', retry:'再戦 — 第一波へ',
+    bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 獣 ' + n + ' 体 · HP ×' + mul; },
+    overTitle:'力尽き', overSub:'STAR DOWN — 今回の討伐記録',
+    recKills:'討伐 KILLS', recWave:'到達ウェーブ WAVE', recCombo:'最大連撃 MAX COMBO', recTime:'生存時間 SURVIVED', comboUnit:'連',
+    over1:function(w,k,c){ return '破軍の星、第 ' + w + ' 波の獣潮に墜つ —— 討伐 ' + k + '、その名は記録に残る。'; },
+    over2:function(w,k,c){ return '獣の潮は退き、星は野に墜ちる。討伐 ' + k + ' 体、最長連撃 ' + c + '。'; },
+    over3:function(w,k,c){ return '初陣、力尽き。覚えておけ：牙が光る 0.5 秒に離れれば、噛まれることはない。'; },
+    rwClear:'討伐完了', rwKills:'この波の討伐', rwCombo:'最大連撃', rwHeal:'命回復', rwSkip:'スキップ ▸'
+  },
+  ko: { htmlLang:'ko',
+    wavePre:'웨이브 ', wavePost:'', left:'남은 짐승', combo:'연격', hp:'생명', kills:'토벌', best:'최대 연격',
+    soundOn:'소리 ON', soundOff:'소리 OFF', weapon:'무기 파군 대나기나타', dmg:'일격', range:'범위', arc:'호',
+    move:'이동', dash:'질주', atkSub:'휩쓸기', crit:'치명 ',
+    hint:'WASD 이동 · 마우스 드래그 / ←→ 회전 · 클릭 / 스페이스 파(넓은 휩쓸기) · Shift 질주',
+    intro:'1인칭 무쌍 베기. 짐승의 물결이 사방에서 밀려오고, 당신 손에는 대나기나타 하나와 한 글자 — <b style="color:#ffd23e">파(破)</b>뿐. 넓게 한 번 휩쓸면 호 안의 짐승은 모두 부서진다. 연격이 오를수록 위력도 오른다. 버티고, 돌아서고, 깨뜨려라.',
+    ruleHit:'일격', ruleCombo:'연격 보너스', ruleComboVal:'10연격마다 +2', ruleBite:'물기', ruleBiteVal:'이빨이 0.5초 먼저 빛난다', ruleWave:'웨이브', ruleWaveVal:'깊을수록 빽빽',
+    controls:'조작: 왼쪽 스틱 / WASD 이동 · 화면 오른쪽 절반 드래그로 회전 · 파 버튼 / 클릭 / 스페이스로 공격. 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다 — 판정은 거리 기준, 표시된 숫자가 그대로 들어간다.',
+    start:'출진 — 웨이브 1', retry:'재전 — 웨이브 1로',
+    bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 짐승 ' + n + ' 마리 · HP ×' + mul; },
+    overTitle:'전사', overSub:'STAR DOWN — 이번 토벌 기록',
+    recKills:'토벌 KILLS', recWave:'도달 웨이브 WAVE', recCombo:'최대 연격 MAX COMBO', recTime:'생존 시간 SURVIVED', comboUnit:'연',
+    over1:function(w,k,c){ return '파군의 별, 웨이브 ' + w + '의 짐승 물결에 떨어지다 — 토벌 ' + k + ', 그 이름은 기록에 남는다.'; },
+    over2:function(w,k,c){ return '짐승의 물결이 물러가고 별은 들판에 떨어진다. 토벌 ' + k + ' 마리, 최장 연격 ' + c + '.'; },
+    over3:function(w,k,c){ return '첫 출전, 힘 다하다. 기억하라: 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다.'; },
+    rwClear:'토벌 완료', rwKills:'이번 웨이브 토벌', rwCombo:'최대 연격', rwHeal:'생명 회복', rwSkip:'건너뛰기 ▸'
+  }
+};
+var LANG = 'zh';
+try{ var savedLang = window.localStorage.getItem('starbreaker-lang'); if(savedLang && I18N[savedLang]) LANG = savedLang; }catch(e){}
+function L(){ return I18N[LANG]; }
+function waveTitle(w){
+  if(LANG==='en') return 'WAVE ' + w;
+  if(LANG==='ko') return '웨이브 ' + w;
+  var kanji = ['','一','二','三','四','五','六','七','八','九','十'];
+  return w<=10 ? '第'+kanji[w]+'波' : '第'+w+'波';
+}
+function setText(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+function applyLang(lang, skipSave){
+  if(!I18N[lang]) lang = 'zh';
+  LANG = lang; var t = L();
+  if(!skipSave){ try{ window.localStorage.setItem('starbreaker-lang', lang); }catch(e){} }
+  document.documentElement.lang = t.htmlLang;
+  setText('wavePre', t.wavePre); setText('wavePost', t.wavePost);
+  setText('leftLbl', t.left); setText('comboLbl', t.combo);
+  setText('killLbl', t.kills); setText('bestLbl', t.best);
+  setText('weaponPill', t.weapon); setText('dmgLbl', t.dmg); setText('rangeLbl', t.range); setText('arcLbl', t.arc);
+  setText('stickLabel', t.move); setText('dashBtn', t.dash); setText('atkSub', t.atkSub);
+  setText('hint', t.hint);
+  var ip = document.getElementById('introP'); if(ip) ip.innerHTML = t.intro;
+  setText('ruleHitLbl', t.ruleHit); setText('ruleComboLbl', t.ruleCombo); setText('ruleComboVal', t.ruleComboVal);
+  setText('ruleBiteLbl', t.ruleBite); setText('ruleBiteVal', t.ruleBiteVal);
+  setText('ruleWaveLbl', t.ruleWave); setText('ruleWaveVal', t.ruleWaveVal);
+  setText('controlsP', t.controls);
+  setText('startBtn', t.start); setText('retryBtn', t.retry);
+  setText('rwSkip', t.rwSkip);
+  var ot = document.getElementById('overTitle'); if(ot && ot.childNodes[0]) ot.childNodes[0].nodeValue = t.overTitle;
+  setText('overSub', t.overSub);
+  setText('recKillsK', t.recKills); setText('recWaveK', t.recWave); setText('recComboK', t.recCombo); setText('recTimeK', t.recTime);
+  var mb = document.getElementById('muteBtn'); if(mb) mb.textContent = muted ? t.soundOff : t.soundOn;
+  var btns = document.querySelectorAll('.langbtn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-lang')===lang);
+  var ht = document.getElementById('hptext');
+  if(ht && typeof S !== 'undefined' && S) ht.textContent = t.hp + ' ' + Math.ceil(S.hp) + ' / ' + S.hpMax;
+  if(typeof S !== 'undefined' && S){
+    if(S.started && !S.over) syncHud();
+    else if(S.over){
+      document.getElementById('rCombo').innerHTML = S.bestCombo + ' <small>' + t.comboUnit + '</small>';
+      document.getElementById('overLine').textContent = S.wave>=6 ? t.over1(S.wave, S.kills, S.bestCombo) : S.wave>=3 ? t.over2(S.wave, S.kills, S.bestCombo) : t.over3(S.wave, S.kills, S.bestCombo);
+    }
+  }
+}
+
+/* ---------- shared JadeFall roster (slice seed) ---------- */
+/* hp / speed m/s / size m / bite dmg / colour / silhouette key */
+var ROSTER = [
+  { name:'化貓', names:{en:'BAKENEKO', ja:'化け猫', ko:'바케네코'}, yomi:'バケネコ', hp:34,  spd:2.6, size:1.05, bite:6,  col:'#8a6fd8', dark:'#4c3a86', kind:'cat',   w:3, sig:'pounce', ono:'ガブッ', fx:'#b79cff' },
+  { name:'河童', names:{en:'KAPPA', ja:'河童', ko:'캇파'}, yomi:'カッパ',   hp:52,  spd:2.1, size:1.15, bite:8,  col:'#3fae7a', dark:'#1f5c40', kind:'kappa', w:3, sig:'splash', ono:'バシャッ', fx:'#57c8ff' },
+  { name:'鬼',   names:{en:'ONI', ja:'鬼', ko:'오니'}, yomi:'オニ',     hp:96,  spd:1.7, size:1.55, bite:12, col:'#d84f4f', dark:'#7c2727', kind:'oni',   w:2, sig:'slam',   ono:'ドカッ', fx:'#ffb35c' },
+  { name:'天狗', names:{en:'TENGU', ja:'天狗', ko:'텐구'}, yomi:'テング',   hp:64,  spd:3.1, size:1.3,  bite:9,  col:'#e0e4ea', dark:'#79828f', kind:'tengu', w:2, sig:'claw',   ono:'ザシュッ', fx:'#ffffff' },
+  { name:'玉藻前', names:{en:'TAMAMO', ja:'玉藻前', ko:'타마모'}, yomi:'タマモ', hp:150, spd:2.2, size:1.5,  bite:14, col:'#f0c268', dark:'#8a6826', kind:'fox',   w:1, sig:'breath', ono:'ゴオッ', fx:'#ff9a3e' }
+];
+function beastName(tp){ if(LANG==='zh') return tp.name; return (tp.names && tp.names[LANG]) || tp.name; }
+function pickType(wave){
+  var pool = ROSTER.filter(function(r){ return wave>=5 || r.name!=='玉藻前'; });
+  var tot = pool.reduce(function(s,r){ return s+r.w; },0), x = Math.random()*tot;
+  for(var i=0;i<pool.length;i++){ x-=pool[i].w; if(x<=0) return pool[i]; }
+  return pool[0];
+}
+
+/* ---------- state ---------- */
+var S = null;
+function newGame(){
+  S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, vx:0, vy:0,
+        wave:0, toSpawn:0, spawnT:0, spawnGap:1, intermission:1.2, enemies:[], parts:[], pops:[], gons:[],
+        kills:0, waveKills:0, combo:0, comboT:0, bestCombo:0, atkCd:0, slashT:0, slashSide:1, trauma:0, hitstop:0,
+        hurtT:0, dashT:0, dashFxT:0, inCeremony:false, over:false, started:true, shakeX:0, shakeY:0, waveHpMul:1 };
+  nextWave();
+}
+function fmtTime(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
+
+/* ---------- waves: printed table drives spawning exactly ---------- */
+function waveCount(w){ return 6 + w*4; }                 /* 第N波獸數 */
+function waveGap(w){ return Math.max(.34, 1.05 - w*.07); } /* 生成間隔 s */
+function waveHp(w){ return 1 + (w-1)*.18; }              /* 獸 HP 倍率 */
+function nextWave(){
+  S.wave++; S.toSpawn = waveCount(S.wave); S.spawnGap = waveGap(S.wave); S.waveHpMul = waveHp(S.wave); S.spawnT = .4; S.waveKills = 0;
+  showBanner(S.wave);
+  document.getElementById('waveNum').textContent = S.wave;
+  sWave();
+}
+function showBanner(w){
+  var b = document.getElementById('banner');
+  document.getElementById('bannerBig').textContent = waveTitle(w);
+  document.getElementById('bannerSub').textContent = L().bannerSub(w, waveCount(w), waveHp(w).toFixed(2));
+  b.classList.add('show'); setTimeout(function(){ b.classList.remove('show'); }, 1900);
+}
+function spawn(){
+  var tp = pickType(S.wave), a = Math.random()*Math.PI*2, d = 13 + Math.random()*5;
+  var hp = Math.round(tp.hp * S.waveHpMul);
+  S.enemies.push({ x:S.px+Math.cos(a)*d, y:S.py+Math.sin(a)*d, type:tp, hp:hp, hpMax:hp,
+    state:'chase', windT:0, biteCd:0, flash:0, stun:0, lungeT:0, dieT:0, fallDir:1, wob:Math.random()*7, kbx:0, kby:0, dead:false });
+}
+
+/* ---------- combat: printed = computed ---------- */
+var BASE_DMG = 34, RANGE = 3.4, ARC = 130*Math.PI/180, ATK_CD = .42;
+function comboBonus(){ return Math.floor(S.combo/10)*2; }   /* 每10連 +2，印喺開始畫面 */
+function attack(){
+  if(!S || S.over || S.atkCd>0) return;
+  S.atkCd = ATK_CD; S.slashT = .18; S.slashSide *= -1; sSwing();
+  /* 破 — 玩家技能簽名：玉碎沿弧扇形飛散 + 風切殘光，同獸嘅粒子完全唔同款 */
+  for(var si=0; si<10; si++){ var sa = S.ang + (Math.random()-.5)*ARC, sd = 1 + Math.random()*2.2;
+    spawnP({x:S.px+Math.cos(sa)*sd, y:S.py+Math.sin(sa)*sd, h:.4+Math.random()*.5, vx:Math.cos(sa)*2.4, vy:Math.sin(sa)*2.4, vh:.4, life:.3+Math.random()*.15, col: si%3? '#3ecf9a' : '#c9f5e3', size:.09, shape:'shard', rot:sa, vr:(Math.random()-.5)*9}); }
+  var dmg = BASE_DMG + comboBonus();
+  var hitAny = false, crit = false;
+  for(var i=0;i<S.enemies.length;i++){
+    var e = S.enemies[i]; if(e.dead) continue;
+    var dx = e.x-S.px, dy = e.y-S.py, dist = Math.hypot(dx,dy);
+    if(dist > RANGE + e.type.size*.4) continue;
+    var da = angDiff(Math.atan2(dy,dx), S.ang);
+    if(Math.abs(da) > ARC/2) continue;
+    /* --- the hit lands: printed dmg IS the dmg --- */
+    var isCrit = (S.combo>0 && S.combo%10===0);
+    var thisDmg = isCrit ? dmg*2 : dmg;
+    /* the beast MUST react: flash, stagger, blood, knockback */
+    e.hp -= thisDmg; e.flash = .15; e.stun = Math.max(e.stun||0, isCrit? .26 : .15); hitAny = true; crit = crit || isCrit;
+    var kx = dx/(dist||1), ky = dy/(dist||1); e.kbx += kx*3.2; e.kby += ky*3.2;
+    addPop(e, thisDmg, isCrit);
+    burst(e.x, e.y, isCrit? '#ffd23e' : '#3ecf9a', isCrit? 14:8);
+    burst(e.x, e.y, '#c23b2e', isCrit? 9:5); /* 出血粒子 — blood sparks on every landed hit */
+    if(isCrit){ for(var ci=0; ci<4; ci++) spawnP({x:e.x, y:e.y, h:.5+Math.random()*.4, vx:(Math.random()-.5)*2, vy:(Math.random()-.5)*2, vh:.6, life:.4, col:'#ffd23e', size:.09, shape:'star'}); } /* 暴擊簽名 — 金星爆裂 */
+    if(e.hp<=0 && !e.dead){ e.dead = true; e.dieT = 0; e.fallDir = S.slashSide; e.stun = 0; S.kills++; S.waveKills++; addGon(e, pick(['ドン！','バキッ','ズバッ','破！'])); sDie(); }
+  }
+  if(hitAny){
+    S.combo++; S.comboT = 2; if(S.combo>S.bestCombo) S.bestCombo = S.combo;
+    S.hitstop = crit? .09 : .05; S.trauma = Math.min(1, S.trauma + (crit? .5:.3)); sHit(crit);
+    if(crit) addGon(null, 'バキッ！');
+  }
+}
+function angDiff(a,b){ var d=a-b; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; return d; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ---------- fx ---------- */
+function spawnP(o){ o.t = 0; if(o.h===undefined) o.h = .5; if(!o.shape) o.shape = 'spark'; if(!o.size) o.size = .06; if(o.vh===undefined) o.vh = 0; S.parts.push(o); }
+function burst(x,y,col,n){ for(var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, sp=1+Math.random()*3.4; S.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.6,life:.4+Math.random()*.3,t:0,col:col}); } }
+function stepParts(dt){
+  for(var a=S.parts.length-1;a>=0;a--){ var p=S.parts[a]; p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(p.vh) p.vh -= (p.grav||0)*dt; if(p.h===undefined) p.h = .5; p.h += (p.vh||0)*dt; if(p.h<0){ p.h = 0; p.vh = 0; }
+    if(p.rot!==undefined && p.vr) p.rot += p.vr*dt;
+    if(p.t>p.life) S.parts.splice(a,1); }
+}
+/* 每種獸一個攻擊簽名 — 撲咬 / 濺水 / 重撃 / 爪撕 / 吐息，粒子形狀、顏色、動態全唔同 */
+function beastAtkFx(e, ux, uy){
+  var mx = e.x + ux*.45, my = e.y + uy*.45, col = e.type.fx, sg = e.type.sig, i, a, sp;
+  if(sg==='pounce'){ /* 化貓撲咬 — 紫色爪痕撕裂條 */
+    for(i=0;i<6;i++){ a = Math.atan2(uy,ux) + (Math.random()-.5)*.9; spawnP({x:mx, y:my, h:.3+Math.random()*.5, vx:Math.cos(a)*4.5, vy:Math.sin(a)*4.5, life:.22, col:col, size:.13, shape:'shard', rot:a, vr:0}); }
+  } else if(sg==='splash'){ /* 河童濺水 — 藍滴四濺 + 地面漣漪環 */
+    for(i=0;i<10;i++){ a = Math.random()*Math.PI*2; spawnP({x:mx, y:my, h:.25, vx:Math.cos(a)*(1+Math.random()*2), vy:Math.sin(a)*(1+Math.random()*2), vh:1.6+Math.random()*1.6, life:.5, col:col, size:.07, shape:'drop', grav:6}); }
+    spawnP({x:e.x, y:e.y, h:.02, vx:0, vy:0, life:.45, col:col, size:.4, shape:'ring'});
+  } else if(sg==='slam'){ /* 鬼重撃 — 衝擊環 + 塵土火花 */
+    spawnP({x:e.x, y:e.y, h:.02, vx:0, vy:0, life:.5, col:col, size:.5, shape:'ring'});
+    for(i=0;i<9;i++){ a = Math.random()*Math.PI*2; spawnP({x:e.x, y:e.y, h:.1, vx:Math.cos(a)*(2+Math.random()*2.4), vy:Math.sin(a)*(2+Math.random()*2.4), vh:1+Math.random(), life:.4, col: i%2? col : '#8a6f4d', size:.09, shape:'spark'}); }
+  } else if(sg==='claw'){ /* 天狗爪撕 — 羽毛四散 + 白爪光 */
+    for(i=0;i<6;i++){ spawnP({x:mx, y:my, h:.6+Math.random()*.5, vx:(Math.random()-.5)*1.6+ux*1.5, vy:(Math.random()-.5)*1.6+uy*1.5, vh:-.3, life:.8, col:'#eef2f5', size:.08, shape:'feather', rot:Math.random()*3, vr:(Math.random()-.5)*4}); }
+    for(i=0;i<3;i++){ a = Math.atan2(uy,ux) + (i-1)*.35; spawnP({x:mx, y:my, h:.5, vx:Math.cos(a)*5, vy:Math.sin(a)*5, life:.2, col:'#ffffff', size:.15, shape:'shard', rot:a, vr:0}); }
+  } else if(sg==='breath'){ /* 玉藻前妖火吐息 — 火舌錐形噴向玩家 */
+    for(i=0;i<13;i++){ a = Math.atan2(uy,ux) + (Math.random()-.5)*.55; sp = 3+Math.random()*3.4; spawnP({x:mx, y:my, h:.35+Math.random()*.3, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:.5, life:.34+Math.random()*.2, col: i%3? col : '#ffd23e', size:.11, shape:'flame'}); }
+  }
+}
+function addPop(e, dmg, crit){ S.pops.push({x:e.x,y:e.y-.6,t:0,txt:(crit? L().crit : '')+dmg, crit:crit}); }
+function addGon(e, txt){ S.gons.push({x:e?e.x:(S.px+Math.cos(S.ang)*2), y:e?e.y:(S.py+Math.sin(S.ang)*2), t:0, txt:txt, rot:(Math.random()-.5)*.5, big: !e}); }
+
+/* ---------- input ---------- */
+var keys = {}, stick = {x:0,y:0,active:false}, dashHeld = false;
+window.addEventListener('keydown', function(e){ keys[e.code]=true; if(e.code==='Space'){ e.preventDefault(); attack(); } });
+window.addEventListener('keyup', function(e){ keys[e.code]=false; });
+var dragging=false, lastMX=0;
+cv.addEventListener('mousedown', function(e){ dragging=true; lastMX=e.clientX; });
+window.addEventListener('mousemove', function(e){ if(dragging && S){ S.ang += (e.clientX-lastMX)*.005; lastMX=e.clientX; } });
+window.addEventListener('mouseup', function(){ dragging=false; });
+cv.addEventListener('click', function(){ if(S && S.started && !S.over) attack(); });
+/* touch: drag right 2/3 of stage to turn */
+var turnId=null, turnLX=0;
+cv.addEventListener('touchstart', function(e){ for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.clientX > window.innerWidth*.34 && turnId===null){ turnId=t.identifier; turnLX=t.clientX; } } }, {passive:true});
+cv.addEventListener('touchmove', function(e){ for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.identifier===turnId && S){ S.ang += (t.clientX-turnLX)*.007; turnLX=t.clientX; } } }, {passive:true});
+cv.addEventListener('touchend', function(e){ for(var i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===turnId) turnId=null; } });
+/* virtual stick */
+var stickEl=document.getElementById('stick'), knob=document.getElementById('stickKnob'), stickId=null;
+function stickPos(t){ var r=stickEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; var dx=t.clientX-cx, dy=t.clientY-cy, d=Math.hypot(dx,dy), max=r.width/2-8; if(d>max){ dx*=max/d; dy*=max/d; } knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))'; stick.x=dx/max; stick.y=dy/max; }
+stickEl.addEventListener('touchstart', function(e){ e.preventDefault(); stickId=e.changedTouches[0].identifier; stick.active=true; stickPos(e.changedTouches[0]); }, {passive:false});
+window.addEventListener('touchmove', function(e){ if(stickId!==null){ for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===stickId) stickPos(e.changedTouches[i]); } }, {passive:true});
+window.addEventListener('touchend', function(e){ for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===stickId){ stickId=null; stick.active=false; stick.x=0; stick.y=0; knob.style.transform='translate(-50%,-50%)'; } });
+document.getElementById('atkBtn').addEventListener('touchstart', function(e){ e.preventDefault(); attack(); }, {passive:false});
+document.getElementById('atkBtn').addEventListener('mousedown', function(e){ e.preventDefault(); attack(); });
+var dashBtn=document.getElementById('dashBtn');
+dashBtn.addEventListener('touchstart', function(e){ e.preventDefault(); dashHeld=true; }, {passive:false});
+dashBtn.addEventListener('touchend', function(){ dashHeld=false; });
+dashBtn.addEventListener('mousedown', function(){ dashHeld=true; });
+dashBtn.addEventListener('mouseup', function(){ dashHeld=false; });
+document.getElementById('muteBtn').addEventListener('click', function(){ muted=!muted; this.textContent = muted? L().soundOff : L().soundOn; });
+
+/* ---------- update ---------- */
+function update(dt){
+  S.t += dt; S.runTime += dt;
+  if(S.hitstop>0){ S.hitstop -= dt; return; }  /* hit-stop: world freezes, juice reads */
+  if(S.atkCd>0) S.atkCd -= dt;
+  if(S.slashT>0) S.slashT -= dt;
+  if(S.comboT>0){ S.comboT -= dt; if(S.comboT<=0) S.combo = 0; }
+  if(S.hurtT>0) S.hurtT -= dt;
+  S.trauma = Math.max(0, S.trauma - dt*1.6);
+  var sh = S.trauma*S.trauma*14; S.shakeX=(Math.random()-.5)*sh; S.shakeY=(Math.random()-.5)*sh;
+
+  /* movement: stick or WASD, relative to facing; Shift/疾走 = dash ×1.7 */
+  var mx=0, mz=0;
+  if(stick.active){ mx = stick.x; mz = stick.y; }
+  if(keys['KeyA']) mx -= 1; if(keys['KeyD']) mx += 1; if(keys['KeyW']) mz -= 1; if(keys['KeyS']) mz += 1;
+  if(keys['ArrowLeft'] && S) S.ang -= 2.4*dt; if(keys['ArrowRight'] && S) S.ang += 2.4*dt;
+  var dashing = dashHeld || keys['ShiftLeft'] || keys['ShiftRight'];
+  var spd = dashing? 7.3 : 4.3;
+  var f = {x:Math.cos(S.ang), y:Math.sin(S.ang)}, r = {x:-f.y, y:f.x};
+  var wx = f.x*(-mz) + r.x*mx, wy = f.y*(-mz) + r.y*mx, wl = Math.hypot(wx,wy);
+  if(wl>1){ wx/=wl; wy/=wl; }
+  S.px += wx*spd*dt; S.py += wy*spd*dt;
+  var R = 17; S.px = Math.max(-R, Math.min(R, S.px)); S.py = Math.max(-R, Math.min(R, S.py));
+  /* 疾走簽名 — 玉色殘影碎片拖尾 */
+  if(dashing && wl>.2){ S.dashFxT -= dt; if(S.dashFxT<=0){ S.dashFxT = .04; spawnP({x:S.px, y:S.py, h:.45, vx:0, vy:0, life:.3, col:'#3ecf9a', size:.16, shape:'shard', rot:S.ang, vr:0}); } }
+
+  /* spawning */
+  if(S.toSpawn>0){ S.spawnT -= dt; if(S.spawnT<=0){ spawn(); S.toSpawn--; S.spawnT = S.spawnGap; } }
+  else if(S.enemies.length===0 && !S.over && !S.inCeremony){ S.intermission -= dt; if(S.intermission<=0){ S.intermission = 2.2; startCeremony(); } }
+
+  /* enemies */
+  for(var i=S.enemies.length-1;i>=0;i--){
+    var e = S.enemies[i];
+    if(e.flash>0) e.flash -= dt;
+    if(e.biteCd>0) e.biteCd -= dt;
+    if(e.lungeT>0) e.lungeT -= dt;
+    if(e.hopT>0) e.hopT -= dt;
+    e.x += e.kbx*dt*4; e.y += e.kby*dt*4; e.kbx *= Math.pow(.001,dt); e.kby *= Math.pow(.001,dt);
+    if(e.dead){ e.dieT = (e.dieT||0) + dt; if(e.dieT>=.5) S.enemies.splice(i,1); continue; } /* 倒下動畫播滿 0.5s 先消失 */
+    var dx = S.px-e.x, dy = S.py-e.y, dist = Math.hypot(dx,dy);
+    if(e.stun>0){ e.stun -= dt; }  /* 踉蹌 — 中刀嗰下停頓，唔郁 */
+    else if(e.state==='chase'){
+      if(dist > .95){ e.x += dx/dist*e.type.spd*dt; e.y += dy/dist*e.type.spd*dt; }
+      else if(e.biteCd<=0){ e.state='wind'; e.windT = .5; }  /* telegraph: 亮牙 0.5s */
+    } else if(e.state==='wind'){
+      e.windT -= dt;
+      if(dist > 1.35){ e.state='chase'; }                    /* 行開就咬唔到 — fair */
+      else if(e.windT<=0){
+        e.state='chase'; e.biteCd = 1.1; e.lungeT = .16;
+        /* 每種獸一個攻擊簽名：撲距、動態、粒子、擬音全部跟 sig 走，唔共用 generic 特效 */
+        var sg = e.type.sig, lungeD = sg==='pounce'? .55 : sg==='claw'? .5 : sg==='slam'? .22 : sg==='breath'? .08 : .3;
+        if(dist>0.01){ e.x += dx/dist*lungeD; e.y += dy/dist*lungeD; }
+        if(sg==='claw') e.hopT = .3;                          /* 天狗俯衝 — 跳起爪撕 */
+        if(sg==='slam') S.trauma = Math.min(1, S.trauma+.3);  /* 鬼重撃 — 落地額外震屏 */
+        beastAtkFx(e, dx/(dist||1), dy/(dist||1));
+        S.hp -= e.type.bite; S.hurtT = .5; S.trauma = Math.min(1, S.trauma+.45);
+        document.getElementById('hurt').style.opacity = 1; setTimeout(function(){ document.getElementById('hurt').style.opacity = 0; }, 120);
+        addPop({x:S.px, y:S.py-0.4}, -e.type.bite, false); S.pops[S.pops.length-1].self = true;
+        addGon(e, e.type.ono); sBite();
+        if(S.hp<=0){ S.hp = 0; gameOver(); }
+      }
+    }
+    /* gentle separation so the horde reads as bodies, not a stack */
+    for(var j=i-1;j>=0;j--){ var o=S.enemies[j]; if(o.dead) continue; var sx=e.x-o.x, sy=e.y-o.y, sd=Math.hypot(sx,sy), min=(e.type.size+o.type.size)*.42;
+      if(sd>0.01 && sd<min){ var push=(min-sd)*.5; e.x+=sx/sd*push; e.y+=sy/sd*push; o.x-=sx/sd*push; o.y-=sy/sd*push; } }
+  }
+  /* fx lifetimes */
+  stepParts(dt);
+  for(var b=S.pops.length-1;b>=0;b--){ S.pops[b].t+=dt; if(S.pops[b].t>.85) S.pops.splice(b,1); }
+  for(var c=S.gons.length-1;c>=0;c--){ S.gons[c].t+=dt; if(S.gons[c].t>.7) S.gons.splice(c,1); }
+  syncHud();
+}
+function syncHud(){
+  document.getElementById('hpbar').style.width = (S.hp/S.hpMax*100)+'%';
+  document.getElementById('hpbar').className = S.hp<=30? 'low':'';
+  document.getElementById('hpbar').id = 'hpbar';
+  document.getElementById('hptext').textContent = L().hp + ' ' + Math.ceil(S.hp) + ' / ' + S.hpMax;
+  document.getElementById('killNum').textContent = S.kills;
+  var aliveN = 0; for(var li=0; li<S.enemies.length; li++) if(!S.enemies[li].dead) aliveN++;
+  document.getElementById('leftNum').textContent = S.toSpawn + aliveN;
+  document.getElementById('comboNum').textContent = S.combo;
+  document.getElementById('bestCombo').textContent = S.bestCombo;
+  document.getElementById('dmgPill').textContent = BASE_DMG + comboBonus();
+  document.getElementById('timePill').textContent = fmtTime(S.runTime);
+  var c = document.getElementById('combo'); if(S.combo>=10) c.classList.add('hot'); else c.classList.remove('hot');
+}
+/* ---------- 過關獎勵儀式 — 逐件彈出、計數跳升、最好嗰件（命回復）壓軸、可跳過；印幾多補幾多 ---------- */
+var CER = null, cerRaf = 0;
+function startCeremony(){
+  S.inCeremony = true;
+  var heal = Math.max(0, Math.min(S.hpMax - S.hp, 6 + S.wave*2));
+  CER = { heal: heal, t0: performance.now(), done: false,
+    items: [ { k: L().rwKills, v: S.waveKills, best: false },
+             { k: L().rwCombo, v: S.bestCombo, best: false },
+             { k: L().rwHeal,  v: heal, prefix: '+', best: true } ] };
+  document.getElementById('rwTitle').textContent = waveTitle(S.wave) + ' ' + L().rwClear;
+  var box = document.getElementById('rwItems'); box.innerHTML = '';
+  CER.items.forEach(function(it){
+    var row = document.createElement('div'); row.className = 'rw-item' + (it.best? ' best' : '');
+    var kEl = document.createElement('span'); kEl.className = 'k'; kEl.textContent = it.k;
+    var vEl = document.createElement('span'); vEl.className = 'v'; vEl.textContent = '0';
+    row.appendChild(kEl); row.appendChild(vEl); box.appendChild(row);
+    it.el = vEl; it.row = row; it.on = false;
+  });
+  document.getElementById('rewardScreen').classList.remove('hidden');
+  blip(660, .1, 'square', .12);
+  cerRaf = requestAnimationFrame(cerTick);
+}
+function cerTick(now){
+  if(!CER) return;
+  var el = (now - CER.t0)/1000;
+  CER.items.forEach(function(it, i){
+    var start = .35 + i*.6;
+    if(el >= start && !it.on){ it.on = true; it.row.classList.add('pop'); blip(it.best? 880 : 520 + i*90, .12, 'square', .13); }
+    if(it.on){ var p = Math.min(1, (el - start)/.5), e2 = 1 - Math.pow(1-p, 3); it.el.textContent = (it.prefix||'') + Math.round(it.v * e2); }
+  });
+  if(el > .35 + CER.items.length*.6 + .8){ finishCeremony(); return; }
+  cerRaf = requestAnimationFrame(cerTick);
+}
+function finishCeremony(){
+  if(!CER || CER.done) return; CER.done = true;
+  cancelAnimationFrame(cerRaf);
+  S.hp = Math.min(S.hpMax, S.hp + CER.heal);   /* 獎勵真落袋 — 儀式印嘅回復量就係入帳量 */
+  CER = null; S.inCeremony = false;
+  document.getElementById('rewardScreen').classList.add('hidden');
+  nextWave(); syncHud();
+}
+document.getElementById('rwSkip').addEventListener('click', function(){ finishCeremony(); });
+document.getElementById('rewardScreen').addEventListener('click', function(e){ if(e.target === this) finishCeremony(); });
+
+function gameOver(){
+  S.over = true;
+  document.getElementById('rKills').textContent = S.kills;
+  document.getElementById('rWave').textContent = S.wave;
+  document.getElementById('rCombo').innerHTML = S.bestCombo + ' <small>' + L().comboUnit + '</small>';
+  document.getElementById('rTime').textContent = fmtTime(S.runTime);
+  document.getElementById('overLine').textContent =
+    S.wave>=6 ? L().over1(S.wave, S.kills, S.bestCombo) :
+    S.wave>=3 ? L().over2(S.wave, S.kills, S.bestCombo) :
+                L().over3(S.wave, S.kills, S.bestCombo);
+  setTimeout(function(){
+    document.getElementById('overScreen').classList.remove('hidden');
+    /* 結算數字 count-up — 記錄逐個跳升，唔係靜態貼出 */
+    var kT = S.kills, cT = S.bestCombo, t0 = performance.now();
+    (function countUp(now){ var p = Math.min(1, (now - t0)/800), e2 = 1 - Math.pow(1-p, 3);
+      document.getElementById('rKills').textContent = Math.round(kT * e2);
+      document.getElementById('rCombo').innerHTML = Math.round(cT * e2) + ' <small>' + L().comboUnit + '</small>';
+      if(p < 1 && S.over) requestAnimationFrame(countUp); })(t0);
+  }, 650);
+  sDie();
+}
+
+/* ---------- render: pseudo-3D first person ---------- */
+function project(x, y){
+  var dx = x-S.px, dy = y-S.py, dist = Math.hypot(dx,dy);
+  var da = angDiff(Math.atan2(dy,dx), S.ang);
+  var focal = (W/2) / Math.tan(1.05/2); /* ~60° FOV */
+  return { sx: W/2 + Math.tan(da)*focal, scale: focal/Math.max(dist,.4), dist: dist, da: da, behind: Math.cos(da)<=0.05 };
+}
+function drawBeast(e, pr){
+  var sz = e.type.size * pr.scale, gx = pr.sx + S.shakeX, gy = H*.56 + (pr.scale*.5) + S.shakeY;
+  if(e.hopT>0) gy -= Math.sin(Math.min(1, e.hopT/.3) * Math.PI) * sz*.3; /* 天狗爪撕俯衝 — 離地弧線 */
+  var bob = Math.sin(S.t*7 + e.wob) * sz*.03;
+  var top = gy - sz + bob, wind = e.state==='wind';
+  ctx.save();
+  /* shadow */
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(gx, gy, sz*.42, sz*.1, 0, 0, 7); ctx.fill();
+  /* telegraph ring — fair warning, shape before words */
+  if(wind){ ctx.strokeStyle = '#ff5a4e'; ctx.lineWidth = Math.max(2, sz*.045); ctx.beginPath(); ctx.ellipse(gx, gy, sz*.55, sz*.16, 0, 0, 7); ctx.stroke(); }
+  /* reaction transform — 受擊反應法: 倒下 / 撲咬 / 亮牙蹲伏 / 踉蹌，全部睇得見 */
+  var deadP = e.dead ? Math.min(1, (e.dieT||0)/.5) : 0;
+  ctx.save();
+  ctx.translate(gx, gy);
+  if(e.dead){ ctx.globalAlpha = 1 - deadP*.85; ctx.rotate((e.fallDir||1) * deadP*deadP * 1.3); }
+  else if(e.lungeT>0){ var lp = Math.sin(Math.min(1, e.lungeT/.16) * Math.PI); ctx.scale(1+lp*.2, 1+lp*.2); }
+  else if(wind){ /* 蓄力姿勢都跟 sig 分：鬼擘臂 / 天狗升空 / 狐伏身蓄火 / 河童沉身 / 化貓伏低 */
+    if(e.type.sig==='slam') ctx.scale(1.1, 1.06);
+    else if(e.type.sig==='claw'){ ctx.translate(0, -sz*.1); ctx.scale(1.04, 1.02); }
+    else if(e.type.sig==='breath') ctx.scale(1.05, .95);
+    else if(e.type.sig==='splash'){ ctx.scale(1.03, .9); ctx.translate(0, sz*.03); }
+    else ctx.scale(1.07, .88);
+    ctx.translate(Math.sin(S.t*40 + e.wob) * sz*.01, 0); }
+  if(!e.dead && e.stun>0) ctx.rotate(Math.sin(S.t*46 + e.wob) * .08);
+  ctx.translate(-gx, -gy);
+  var c = e.flash>0? '#ffffff' : e.type.col, dk = e.type.dark;
+  var px = function(v){ return Math.round(v); };
+  ctx.fillStyle = dk; /* legs */
+  ctx.fillRect(px(gx-sz*.3), px(gy-sz*.22), px(sz*.16), px(sz*.22)); ctx.fillRect(px(gx+sz*.14), px(gy-sz*.22), px(sz*.16), px(sz*.22));
+  ctx.fillStyle = c;  /* body — chunky pixel mass */
+  ctx.fillRect(px(gx-sz*.42), px(top+sz*.3), px(sz*.84), px(sz*.48));
+  ctx.fillRect(px(gx-sz*.3), px(top+sz*.14), px(sz*.6), px(sz*.2)); /* head */
+  /* kind details */
+  ctx.fillStyle = dk;
+  if(e.type.kind==='oni'){ ctx.fillStyle='#f5eeda'; ctx.fillRect(px(gx-sz*.26), px(top+sz*.02), px(sz*.09), px(sz*.16)); ctx.fillRect(px(gx+sz*.17), px(top+sz*.02), px(sz*.09), px(sz*.16)); }
+  if(e.type.kind==='cat' || e.type.kind==='fox'){ ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(gx-sz*.3, top+sz*.16); ctx.lineTo(gx-sz*.2, top-sz*.02); ctx.lineTo(gx-sz*.08, top+sz*.14); ctx.fill(); ctx.beginPath(); ctx.moveTo(gx+sz*.3, top+sz*.16); ctx.lineTo(gx+sz*.2, top-sz*.02); ctx.lineTo(gx+sz*.08, top+sz*.14); ctx.fill(); }
+  if(e.type.kind==='kappa'){ ctx.fillStyle='#cfe8b8'; ctx.beginPath(); ctx.ellipse(gx, top+sz*.1, sz*.17, sz*.06, 0, 0, 7); ctx.fill(); if(wind){ ctx.fillStyle='rgba(87,200,255,.9)'; ctx.beginPath(); ctx.ellipse(gx, top+sz*.1, sz*.1, sz*.035, 0, 0, 7); ctx.fill(); } }
+  if(e.type.kind==='tengu'){ ctx.fillStyle='#d84f4f'; ctx.fillRect(px(gx-sz*.045), px(top+sz*.2), px(sz*.09), px(sz*.3)); ctx.fillStyle=c; ctx.fillRect(px(gx-sz*.62), px(top+sz*.34), px(sz*.2), px(sz*.1)); ctx.fillRect(px(gx+sz*.42), px(top+sz*.34), px(sz*.2), px(sz*.1)); }
+  if(e.type.kind==='fox'){ ctx.fillStyle='#fff3da'; for(var tI=-1;tI<=1;tI++){ ctx.beginPath(); ctx.moveTo(gx+tI*sz*.2, top+sz*.5); ctx.quadraticCurveTo(gx+tI*sz*.34, top-sz*.05, gx+tI*sz*.16, top+sz*.34); ctx.fill(); } if(wind){ ctx.fillStyle='#ff9a3e'; ctx.beginPath(); ctx.arc(gx, top+sz*.42, sz*.06 + Math.sin(S.t*30)*sz*.015, 0, 7); ctx.fill(); } }
+  /* eyes — glow when winding up */
+  ctx.fillStyle = wind? '#ff2d20' : '#ffe9b0';
+  var es = Math.max(2, sz*.055); ctx.fillRect(px(gx-sz*.16), px(top+sz*.26), px(es), px(es)); ctx.fillRect(px(gx+sz*.11), px(top+sz*.26), px(es), px(es));
+  if(wind){ ctx.fillStyle='#fff'; ctx.font='700 '+Math.round(sz*.4)+'px "DotGothic16",sans-serif'; ctx.textAlign='center'; ctx.fillText('！', gx, top - sz*.08); }
+  /* pain face — 中刀嗰下：X 眼 + 張口，痛係睇得見嘅 */
+  if(!e.dead && (e.flash>0 || e.stun>0)){
+    var ey2 = top+sz*.26+es/2, ex1 = gx-sz*.16+es/2, ex2 = gx+sz*.11+es/2, er = Math.max(2.5, sz*.05);
+    ctx.strokeStyle='#20140a'; ctx.lineWidth=Math.max(1.5, sz*.022); ctx.beginPath();
+    ctx.moveTo(ex1-er,ey2-er); ctx.lineTo(ex1+er,ey2+er); ctx.moveTo(ex1+er,ey2-er); ctx.lineTo(ex1-er,ey2+er);
+    ctx.moveTo(ex2-er,ey2-er); ctx.lineTo(ex2+er,ey2+er); ctx.moveTo(ex2+er,ey2-er); ctx.lineTo(ex2-er,ey2+er);
+    ctx.stroke();
+    ctx.fillStyle='#20140a'; ctx.fillRect(px(gx-sz*.05), px(top+sz*.42), px(sz*.1), px(sz*.07));
+  }
+  ctx.restore();
+  ctx.restore();
+  /* hp mini-bar + name when damaged & near */
+  if(!e.dead && e.hp < e.hpMax && pr.dist < 11){
+    var bw = Math.max(30, sz*.7); ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(gx-bw/2, top-sz*.24, bw, 5);
+    ctx.fillStyle = '#3ecf9a'; ctx.fillRect(gx-bw/2, top-sz*.24, bw*Math.max(0,e.hp/e.hpMax), 5);
+    ctx.fillStyle='rgba(238,245,240,.9)'; ctx.font='600 '+Math.max(10,Math.min(13,sz*.11))+'px "IBM Plex Mono",monospace'; ctx.textAlign='center';
+    ctx.fillText(beastName(e.type)+' '+e.hp, gx, top-sz*.3);
+  }
+}
+function render(){
+  /* sky */
+  var sky = ctx.createLinearGradient(0,0,0,H*.56); sky.addColorStop(0,'#0d1f18'); sky.addColorStop(.7,'#274435'); sky.addColorStop(1,'#3d5c46');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H*.56);
+  /* broken star — 破軍星（呼吸閃爍，標題畫面都唔靜） */
+  ctx.save(); ctx.globalAlpha = .55 + .45*Math.sin(S.t*2.6);
+  ctx.fillStyle='#ffe9b0'; ctx.beginPath(); ctx.arc(W*.78, H*.13, 3, 0, 7); ctx.fill();
+  ctx.strokeStyle='rgba(255,233,176,.5)'; ctx.beginPath(); ctx.moveTo(W*.78-11,H*.13); ctx.lineTo(W*.78+11,H*.13); ctx.moveTo(W*.78,H*.13-11); ctx.lineTo(W*.78,H*.13+11); ctx.stroke();
+  ctx.restore();
+  /* ground */
+  var gr = ctx.createLinearGradient(0,H*.56,0,H); gr.addColorStop(0,'#22392c'); gr.addColorStop(1,'#0c130f');
+  ctx.fillStyle=gr; ctx.fillRect(0,H*.56,W,H*.44);
+  /* ground grid rings (distance read) */
+  ctx.strokeStyle='rgba(62,207,154,.16)'; ctx.lineWidth=1;
+  for(var ring=2; ring<=16; ring+=2){ ctx.beginPath(); var pts=[]; for(var a=0;a<=40;a++){ var th=a/40*Math.PI*2; var pr=project(S.px+Math.cos(th)*ring, S.py+Math.sin(th)*ring); if(!pr.behind) pts.push(pr); } if(pts.length>2){ ctx.moveTo(pts[0].sx, H*.56+pts[0].scale*.5); for(var q=1;q<pts.length;q++) ctx.lineTo(pts[q].sx, H*.56+pts[q].scale*.5); ctx.stroke(); } }
+  /* arena pillars at bounds */
+  ctx.fillStyle='#31463a';
+  [[-17,-17],[17,-17],[-17,17],[17,17],[0,-17],[0,17],[-17,0],[17,0]].forEach(function(pt){ var pr=project(pt[0],pt[1]); if(pr.behind) return; var hgt=pr.scale*2.6, wdt=pr.scale*.5; ctx.fillRect(pr.sx-wdt/2, H*.56+pr.scale*.5-hgt, wdt, hgt); ctx.fillStyle='#c9963c'; ctx.fillRect(pr.sx-wdt/2, H*.56+pr.scale*.5-hgt, wdt, Math.max(2,hgt*.06)); ctx.fillStyle='#31463a'; });
+
+  /* entities sorted far → near */
+  var items = [];
+  S.enemies.forEach(function(e){ var pr=project(e.x,e.y); if(!pr.behind && pr.dist<26) items.push({d:pr.dist, e:e, pr:pr}); });
+  items.sort(function(a,b){ return b.d-a.d; });
+  /* particles (world) — 每種形狀一種動態：環擴散 / 滴落 / 火升 / 羽飄 / 碎旋 / 星裂 */
+  S.parts.forEach(function(p){ var pr=project(p.x,p.y); if(pr.behind) return; var gy2 = H*.56 + pr.scale*.5, s = Math.max(2, pr.scale*(p.size||.06)), fade = Math.max(0, 1 - p.t/p.life);
+    ctx.globalAlpha = fade; ctx.fillStyle = p.col;
+    if(p.shape==='ring'){ ctx.globalAlpha = fade*.85; ctx.strokeStyle = p.col; ctx.lineWidth = Math.max(1.5, s*.3); ctx.beginPath(); ctx.ellipse(pr.sx, gy2, (p.size + p.t*1.7)*pr.scale, (p.size + p.t*1.7)*pr.scale*.3, 0, 0, 7); ctx.stroke(); }
+    else if(p.shape==='drop' || p.shape==='flame'){ ctx.beginPath(); ctx.arc(pr.sx, gy2 - pr.scale*(p.h||0), Math.max(1, s*.55*(p.shape==='flame'? fade : 1)), 0, 7); ctx.fill(); }
+    else if(p.shape==='feather' || p.shape==='shard'){ ctx.save(); ctx.translate(pr.sx, gy2 - pr.scale*(p.h||0)); ctx.rotate(p.rot||0); ctx.fillRect(-s*(p.shape==='shard'? 1.1 : .7), -s*.2, s*(p.shape==='shard'? 2.2 : 1.4), s*.4); ctx.restore(); }
+    else if(p.shape==='star'){ var cy2 = gy2 - pr.scale*(p.h||0); ctx.fillRect(pr.sx-s, cy2-s*.28, s*2, s*.56); ctx.fillRect(pr.sx-s*.28, cy2-s, s*.56, s*2); }
+    else { ctx.fillRect(pr.sx-s/2, gy2 - pr.scale*(p.h||.5) - s/2, s, s); }
+    ctx.globalAlpha = 1; });
+  items.forEach(function(it){ drawBeast(it.e, it.pr); });
+
+  /* damage pops — number IS the event */
+  S.pops.forEach(function(p){ var pr=project(p.x,p.y); if(pr.behind) return; var y = H*.56 + pr.scale*.5 - pr.scale*1.15 - p.t*34; ctx.font='700 ' + Math.max(14, Math.min(34, pr.scale*.22)) + 'px "IBM Plex Mono",monospace'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(p.txt, pr.sx, y); ctx.fillStyle = p.self? '#ff8a80' : (p.crit? '#ffd23e':'#eafff3'); ctx.fillText(p.txt, pr.sx, y); });
+  /* onomatopoeia — 文字即特效 */
+  S.gons.forEach(function(g){ var pr=project(g.x,g.y); if(pr.behind && !g.big) return; var sc = g.big? 1.6 : 1; var size = (g.big? 44 : Math.max(18, Math.min(46, pr.scale*.34))) * (1 + Math.sin(Math.min(1,g.t/.12)*Math.PI)*.25) ; ctx.save(); ctx.translate(g.big? W/2 : pr.sx, g.big? H*.4 : H*.56 + pr.scale*.5 - pr.scale*1.3); ctx.rotate(g.rot); ctx.globalAlpha = g.t>.5? 1-(g.t-.5)/.2 : 1; ctx.font=size*sc*.62+'px "DotGothic16",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#0b100e'; ctx.strokeText(g.txt,0,0); ctx.fillStyle='#ffd23e'; ctx.fillText(g.txt,0,0); ctx.restore(); });
+
+  /* 殺気 — off-screen threat sentinels: shape + colour before words */
+  S.enemies.forEach(function(e){ if(e.dead) return; var pr=project(e.x,e.y); if(!pr.behind && Math.abs(pr.da) < 1.0) return;
+    var side = pr.da >= 0 ? 1 : -1, ex = side>0 ? W-20 : 20, ey = H*.5;
+    var near = pr.dist < 5;
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(side>0? 0 : Math.PI);
+    ctx.fillStyle = near? '#ff5a4e' : 'rgba(240,194,104,.75)';
+    var s = near? 11:8; ctx.beginPath(); ctx.moveTo(s,0); ctx.lineTo(-s,-s*.7); ctx.lineTo(-s,s*.7); ctx.closePath(); ctx.fill(); ctx.restore();
+  });
+
+  /* weapon: great naginata sweeping from bottom-right */
+  var sw = S.slashT>0 ? 1 - S.slashT/.18 : 0;
+  var baseA = .5 + (sw? 0 : Math.sin(S.t*1.7)*.03), sweepA = S.slashSide * (sw? (-1.1 + sw*2.2) : 0); /* 待機呼吸擺動 — 武器係活嘅 */
+  ctx.save(); ctx.translate(W*.82 + S.shakeX, H*1.02 + S.shakeY); ctx.rotate(baseA + sweepA - .5);
+  ctx.fillStyle='#5c4326'; ctx.fillRect(-4,-H*.42,8,H*.42);
+  ctx.fillStyle='#dfe8e2'; ctx.beginPath(); ctx.moveTo(-7,-H*.42); ctx.lineTo(0,-H*.58); ctx.lineTo(7,-H*.42); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#3ecf9a'; ctx.fillRect(-7,-H*.425,14,4);
+  ctx.restore();
+  if(S.slashT>0){ /* slash arc flash */
+    ctx.save(); ctx.globalAlpha = S.slashT/.18*.5; ctx.strokeStyle='#c9f5e3'; ctx.lineWidth=10; ctx.beginPath();
+    ctx.arc(W/2, H*.56, Math.min(W,H)*.34, Math.PI*(0.15+ (S.slashSide>0? (1-sw)*.7 : .15+sw*.7)), Math.PI*(0.15+(S.slashSide>0? (1-sw)*.7+.25 : .15+sw*.7+.25))); ctx.stroke(); ctx.restore();
+    /* white core trail — 斬擊殘光，節奏嘅尾巴 */
+    ctx.save(); ctx.globalAlpha = S.slashT/.18*.8; ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.beginPath();
+    ctx.arc(W/2, H*.56, Math.min(W,H)*.34, Math.PI*(0.15+ (S.slashSide>0? (1-sw)*.7 : .15+sw*.7)), Math.PI*(0.15+(S.slashSide>0? (1-sw)*.7+.25 : .15+sw*.7+.25))); ctx.stroke(); ctx.restore();
+  }
+  if(S.hurtT>.25){ ctx.fillStyle='rgba(255,45,32,'+((S.hurtT-.25)*.5)+')'; ctx.fillRect(0,0,W,6); ctx.fillRect(0,H-6,W,6); }
+}
+
+/* ---------- loop ---------- */
+var lastT = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!lastT) lastT = ts; var dt = Math.min(.05, (ts-lastT)/1000); lastT = ts;
+  if(S && S.started && !S.over) update(dt);
+  else if(S){ /* 標題 / 結算畫面背後 — 螢火緩升，個場永遠係活嘅 */
+    S.t += dt; stepParts(dt);
+    if(Math.random() < dt*7){ var aa = Math.random()*Math.PI*2, ad = 2 + Math.random()*7;
+      spawnP({x:S.px+Math.cos(aa)*ad, y:S.py+Math.sin(aa)*ad, h:.1, vx:0, vy:0, vh:.35+Math.random()*.3, life:1.6+Math.random(), col: Math.random()<.3? '#f0c268' : '#3ecf9a', size:.05, shape:'flame'}); }
+  }
+  if(S) render();
+}
+/* ---------- boot ---------- */
+resize();
+document.getElementById('startBtn').addEventListener('click', function(){ audio(); document.getElementById('startScreen').classList.add('hidden'); newGame(); syncHud(); });
+document.getElementById('retryBtn').addEventListener('click', function(){ audio(); document.getElementById('overScreen').classList.add('hidden'); newGame(); syncHud(); });
+var langBtns = document.querySelectorAll('.langbtn');
+for(var lb=0; lb<langBtns.length; lb++){ langBtns[lb].addEventListener('click', function(){ applyLang(this.getAttribute('data-lang')); }); }
+/* idle backdrop state so canvas isn't black behind start card */
+S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, enemies:[], parts:[], pops:[], gons:[], slashT:0, slashSide:1, trauma:0, shakeX:0, shakeY:0, started:false, over:false, combo:0 };
+applyLang(LANG, true);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
