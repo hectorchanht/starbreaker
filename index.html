@@ -4,27 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<meta name="theme-color" content="#000000" />
+<link rel="icon" href="data:," />
 <title>破軍 STARBREAKER</title>
-<meta name="description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:title" content="破軍 STARBREAKER｜玉降 JadeFall" />
-<meta property="og:description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://starbreaker.dawnstudio.app/" />
-<meta property="og:site_name" content="Dawn Studio" />
-<meta property="og:image" content="https://starbreaker.dawnstudio.app/og.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="破軍 STARBREAKER logo" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="破軍 STARBREAKER｜玉降 JadeFall" />
-<meta name="twitter:description" content="玉降系列第一身無雙斬擊動作遊戲 — 破軍之星迎擊一波波獸潮。免費即玩｜繁中・English・日本語・한국어" />
-<meta name="twitter:image" content="https://starbreaker.dawnstudio.app/og.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -871,7 +852,7 @@ function curLang(){try{var v=localStorage.getItem(LANGKEY)||"";if(v.indexOf("en"
 function unlocked(){try{return !!localStorage.getItem(FLAG);}catch(e){return false;}}
 window.dawnTesterUnlocked=unlocked;
 function fire(){try{document.dispatchEvent(new CustomEvent("dawn-tester-change",{detail:{unlocked:unlocked()}}));}catch(e){}}
-function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{b.textContent=b.getAttribute("data-dawn-orig");b.removeAttribute("data-dawn-tester");}});}
+function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){if(b.textContent!==t.testBuy)b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{var orig=b.getAttribute("data-dawn-orig");if(orig!==null&&b.textContent!==orig)b.textContent=orig;b.removeAttribute("data-dawn-tester");}});}
 var box=null,msgEl=null,lastLang=null;
 function render(msg,kind){
  var t=S[curLang()];lastLang=curLang();if(!box)return;
@@ -918,3 +899,5 @@ setTimeout(mount,600);setTimeout(mount,1800);
 
 </body>
 </html>
+
+<!-- g1-autodeploy-test 1796074743 -->
