@@ -911,5 +911,9 @@ setTimeout(mount,600);setTimeout(mount,1800);
 </script>
 <!-- /DAWN TESTER UNLOCK -->
 
+<!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
+<script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"starbreaker-lang","reserve":["#hud > .hudrow:first-child"],"sections":[{"key":"lang","sel":".langbar"},{"key":"sound","sel":"#muteBtn"}]});</script>
+<!-- /DAWN GAME SETTINGS -->
 </body>
 </html>

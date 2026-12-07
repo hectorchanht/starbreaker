@@ -1,0 +1,11 @@
+{
+  "name": "starbreaker-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:screen-first": "node screen-first.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
