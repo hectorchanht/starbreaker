@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:screen-first": "node screen-first.mjs"
+    "test:screen-first": "node screen-first.mjs",
+    "test:gameplay": "node gameplay.mjs",
+    "test": "node screen-first.mjs && node gameplay.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0"
