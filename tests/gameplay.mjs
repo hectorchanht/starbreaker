@@ -1,7 +1,7 @@
 // starbreaker — gameplay pins (coverage burn, 2026-12-07).
 // The game's own promise is "printed = computed": every number shown (damage, bite, HP, heal, wave table)
 // is the exact value applied. These checks drive the real index.html in Chromium with the rAF loop frozen,
-// call the game's own globals (newGame, attack, update, startCeremony, finishCeremony …) step by step, and
+// call the game's own globals (newGame, attack, update, settleWave …) step by step, and
 // fail if a shown number and an applied number drift apart, or if core rules break.
 //
 //   node tests/gameplay.mjs                 # repo index.html, served locally
@@ -188,31 +188,25 @@ async function fresh() {
   await page.close();
 }
 
-// ---------- 5. wave clear ceremony: printed heal = HP gained ----------
+// ---------- 5. wave clear: no overlay mid-round (GAME FOCUS LOCK); printed heal = HP gained ----------
 {
   const { page, errors } = await fresh();
   const r = await page.evaluate(() => {
     __start(); const out = {};
     S.hp = 50; S.waveKills = 7; S.intermission = 0.01;
     update(0.05);
-    out.inCer = S.inCeremony; out.heal = CER && CER.heal; out.shown = !document.getElementById("rewardScreen").classList.contains("hidden");
-    out.title = document.getElementById("rwTitle").textContent;
-    // run the count-up to the end via the frozen rAF queue
-    const t0 = CER.t0; let guard = 0;
-    while (guard++ < 200 && CER) { const i = __raf.lastIndexOf(cerTick); if (i < 0) break; __raf.splice(i, 1); cerTick(t0 + 400 + guard * 30); }
-    out.printed = [...document.querySelectorAll("#rwItems .v")].map((v) => v.textContent);
-    out.hpAfter = S.hp; out.wave = S.wave; out.hidden = document.getElementById("rewardScreen").classList.contains("hidden");
+    out.overlays = [...document.querySelectorAll(".screen")].filter((el) => !el.classList.contains("hidden")).map((el) => el.id);
+    out.hpAfter = S.hp; out.wave = S.wave; out.hpText = document.getElementById("hptext").textContent;
+    out.log = JSON.stringify(S.log); out.total = S.healTotal;
     // heal is capped at missing HP
     S.hp = 99; S.toSpawn = 0; S.enemies = []; S.intermission = 0.01; update(0.05);
-    out.capHeal = CER.heal; document.getElementById("rwSkip").click(); out.capHp = S.hp; out.skipWave = S.wave;
+    out.capHp = S.hp; out.capWave = S.wave; out.capTotal = S.healTotal;
     return out;
   });
-  check(r.inCer && r.shown, "empty field after spawning opens the wave-clear ceremony");
-  check(r.title === "第一波 討伐完了", `ceremony title (${r.title})`);
-  check(r.heal === 8, `wave-1 heal = 6 + 2×wave (${r.heal})`);
-  check(JSON.stringify(r.printed) === JSON.stringify(["7", "0", "+8"]), `ceremony prints kills / max combo / heal (${JSON.stringify(r.printed)})`);
-  check(r.hpAfter === 58 && r.wave === 2 && r.hidden, `printed +8 is the HP gained (50 → ${r.hpAfter}), wave 2 starts`);
-  check(r.capHeal === 1 && r.capHp === 100 && r.skipWave === 3, `heal capped at missing HP, skip pays it too (${JSON.stringify([r.capHeal, r.capHp, r.skipWave])})`);
+  check(r.overlays.length === 0, `wave clear opens no card over the play surface (${JSON.stringify(r.overlays)})`);
+  check(r.hpAfter === 58 && r.wave === 2 && r.hpText === "命 58 / 100", `wave-1 heal 6 + 2×wave = +8 paid into the HUD HP (50 → ${r.hpAfter}, "${r.hpText}"), wave 2 starts`);
+  check(r.log === JSON.stringify([{ wave: 1, kills: 7, heal: 8 }]) && r.total === 8, `round ledger records the wave (${r.log})`);
+  check(r.capHp === 100 && r.capWave === 3 && r.capTotal === 9, `heal capped at missing HP (${JSON.stringify([r.capHp, r.capWave, r.capTotal])})`);
   check(errors.length === 0, `no page errors ${JSON.stringify(errors)}`);
   await page.close();
 }

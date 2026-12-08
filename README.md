@@ -10,3 +10,5 @@ Live site files for https://starbreaker.dawnstudio.app/ — this repo is the dep
 
 Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
 Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+
+**Tests** (`cd tests && npm ci && npm test`): `screen-first.mjs` (遊戲畫面第一法), `gameplay.mjs` (printed = computed), `focus-lock.mjs` (GAME FOCUS LOCK + difficulty doctrine: lock toggle via the shared `dawnstudio.app/lib/dawn-focus-lock/v1`, no card or banner over the field mid-round, 尋常 / 修羅 / 地獄 numbers). Each takes `--url https://starbreaker.dawnstudio.app/` to check the live site.

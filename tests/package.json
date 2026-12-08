@@ -5,7 +5,8 @@
   "scripts": {
     "test:screen-first": "node screen-first.mjs",
     "test:gameplay": "node gameplay.mjs",
-    "test": "node screen-first.mjs && node gameplay.mjs"
+    "test": "node screen-first.mjs && node gameplay.mjs && node focus-lock.mjs",
+    "test:focus-lock": "node focus-lock.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0"

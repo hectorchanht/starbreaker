@@ -46,11 +46,20 @@
   #reticle::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%);}
   #vig{position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 90px rgba(0,0,0,.55);}
   #hurt{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,40,30,.45));opacity:0;transition:opacity .35s;}
-  /* wave banner */
-  #banner{position:absolute;left:0;right:0;top:24%;text-align:center;pointer-events:none;z-index:6;opacity:0;transform:scale(.92);transition:opacity .25s,transform .25s;}
-  #banner.show{opacity:1;transform:scale(1);}
-  #banner .big{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,8vw,58px);color:#fff;text-shadow:3px 3px 0 var(--jade-dim),-2px -2px 0 #000,0 0 26px rgba(62,207,154,.5);letter-spacing:.06em;}
-  #banner .sub{margin-top:6px;font-size:14px;color:var(--bronze-hi);font-weight:700;letter-spacing:.14em;}
+  /* wave table lives in the HUD (GAME FOCUS LOCK: nothing pops over the play surface mid-round) */
+  #banner{color:var(--bronze-hi);}
+  /* GAME FOCUS LOCK toggle (shared Dawn lib) sits at the end of the top HUD row */
+  #hud .dawn-lock-toggle{pointer-events:auto;--dfl-on:var(--jade);--dfl-on-ink:#06110c;}
+  /* 難度 picker — each tier its own hue + fill when chosen */
+  .diffbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;}
+  .diffbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
+  .diffbtn{min-height:44px;min-width:64px;padding:6px 14px;border-radius:10px;border:1.5px solid #35524a;background:rgba(10,16,13,.6);color:var(--muted);
+    font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;letter-spacing:.04em;}
+  .diffbtn .diffLbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;opacity:.8;}
+  .diffbtn[data-diff=normal]{background:rgba(29,122,92,.35);color:#eafff3;border-color:var(--jade);}
+  .diffbtn[data-diff=hard]{background:#5a431a;color:#ffe9b0;border-color:var(--bronze-hi);border-style:double;border-width:3px;}
+  .diffbtn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
+  .diffdesc{font-size:12px !important;margin-top:6px !important;color:var(--text) !important;}
   /* touch controls */
   #touch{position:absolute;inset:auto 0 0 0;padding:0 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none;}
   #stick{width:118px;height:118px;border-radius:50%;background:rgba(16,24,20,.55);border:1.5px solid rgba(62,207,154,.45);position:relative;pointer-events:auto;flex:none;}
@@ -103,22 +112,8 @@
   #overScreen:not(.hidden) .rec:nth-child(2){animation-delay:.1s}
   #overScreen:not(.hidden) .rec:nth-child(3){animation-delay:.2s}
   #overScreen:not(.hidden) .rec:nth-child(4){animation-delay:.3s}
-  /* reward ceremony — 逐件彈出，最好嗰件壓軸 */
-  #rewardScreen{background:rgba(5,9,7,.55);}
-  .rw-head{font-family:"DotGothic16",sans-serif;font-size:clamp(28px,6vw,40px);text-align:center;letter-spacing:.05em;}
-  .rw-sub{text-align:center;color:var(--bronze-hi);font-weight:700;letter-spacing:.3em;font-size:12px;margin-top:4px;}
-  #rwItems{margin-top:16px;display:flex;flex-direction:column;gap:8px;min-height:132px;}
-  .rw-item{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 14px;opacity:0;}
-  .rw-item .k{font-size:13px;color:var(--muted);letter-spacing:.1em;}
-  .rw-item .v{font-size:26px;font-weight:700;}
-  .rw-item.pop{animation:rwPop .4s cubic-bezier(.2,1.7,.35,1) forwards;}
-  @keyframes rwPop{0%{opacity:0;transform:scale(.55) translateY(14px);}100%{opacity:1;transform:none;}}
-  .rw-item.best{border-color:var(--bronze-hi);background:linear-gradient(180deg,#3a2c10,#241a08);box-shadow:0 0 18px rgba(240,194,104,.35);}
-  .rw-item.best .k{color:#ffe9b0;} .rw-item.best .v{color:var(--crit);font-size:32px;}
-  .rw-skip{margin-top:14px;font-size:17px;padding:8px;}
   @media (prefers-reduced-motion: reduce){
-    .screen:not(.hidden) .card, #startScreen .card h1, .cta::after, #overScreen:not(.hidden) .rec, .rw-item.pop{animation:none !important;}
-    .rw-item{opacity:1;}
+    .screen:not(.hidden) .card, #startScreen .card h1, .cta::after, #overScreen:not(.hidden) .rec{animation:none !important;}
   }
   /* one-screen law: cards never push the page into scrolling, any language */
   .screen{overflow:hidden;}
@@ -130,6 +125,7 @@
     .rules{margin-top:10px;}
     .cta{margin-top:12px;font-size:20px;padding:9px;}
     .langbar{margin-bottom:8px;}
+    .diffbar{margin-top:8px;} .diffbtn{min-height:44px;font-size:15px;padding:4px 10px;}
     .rec .v{font-size:21px;}
   }
 </style>
@@ -171,10 +167,10 @@
         <span class="pill dim" id="weaponPill">武器 破軍大薙刀</span>
         <span class="pill dim"><span id="dmgLbl">一撃</span> <b style="color:#eef5f0" id="dmgPill">34</b> · <span id="rangeLbl">範圍</span> <b style="color:#eef5f0">3.4m</b> · <span id="arcLbl">弧</span> <b style="color:#eef5f0">130°</b></span>
         <span class="pill dim" id="timePill">00:00</span>
+        <span class="pill dim" id="banner"><span id="bannerSub">WAVE 1</span></span>
       </div>
     </div>
 
-    <div id="banner"><div class="big" id="bannerBig">第一波</div><div class="sub" id="bannerSub">WAVE 1 — 獸潮來襲</div></div>
     <div id="hint">WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走</div>
 
     <div id="touch">
@@ -204,17 +200,9 @@
           <span class="pill gold"><span id="ruleWaveLbl">波次</span> <b id="ruleWaveVal">愈深愈密</b></span>
         </div>
         <p style="font-size:12.5px" id="controlsP">操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。</p>
+        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><span class="diffLbl">難度</span> <b class="diffName">尋常</b> <span aria-hidden="true">▸</span></button></div>
+        <p class="diffdesc"></p>
         <button class="cta" id="startBtn">出陣 — 第一波</button>
-      </div>
-    </div>
-
-    <!-- WAVE CLEAR — REWARD CEREMONY -->
-    <div class="screen hidden" id="rewardScreen">
-      <div class="card">
-        <div class="rw-head" id="rwTitle">第一波 討伐完了</div>
-        <div class="rw-sub">WAVE CLEAR</div>
-        <div id="rwItems"></div>
-        <button class="cta rw-skip" id="rwSkip">跳過 ▸</button>
       </div>
     </div>
 
@@ -234,14 +222,19 @@
           <div class="rec"><div class="k" id="recWaveK">到達波次 WAVE</div><div class="v" id="rWave">1</div></div>
           <div class="rec"><div class="k" id="recComboK">最大連撃 MAX COMBO</div><div class="v" id="rCombo">0 <small>連</small></div></div>
           <div class="rec"><div class="k" id="recTimeK">生存時間 SURVIVED</div><div class="v" id="rTime">00:00</div></div>
+          <div class="rec" style="grid-column:1/-1"><div class="k" id="recHealK">過波回命 HEALED</div><div class="v" id="rHeal">+0</div></div>
         </div>
         <p id="overLine">獸潮退去，星墜於野。</p>
+        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><span class="diffLbl">難度</span> <b class="diffName">尋常</b> <span aria-hidden="true">▸</span></button></div>
+        <p class="diffdesc"></p>
         <button class="cta" id="retryBtn">再戰 — 重返第一波</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- GAME FOCUS LOCK — shared Dawn lib (one lock for every Dawn game), config only here -->
+<script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
 <script>
 "use strict";
 /* ============ 破軍 STARBREAKER — first-person Musou slice ============
@@ -283,7 +276,9 @@ var I18N = {
     over1:function(w,k,c){ return '破軍之星，墜於第 ' + w + ' 波獸潮 —— 討伐 ' + k + '，其名入冊。'; },
     over2:function(w,k,c){ return '獸潮退去，星墜於野。討伐 ' + k + ' 頭，連撃最長 ' + c + '。'; },
     over3:function(w,k,c){ return '初陣力盡。記住：獸亮牙嗰 0.5 秒，行開就唔會俾佢咬到。'; },
-    rwClear:'討伐完了', rwKills:'本波討伐', rwCombo:'最大連撃', rwHeal:'命回復', rwSkip:'跳過 ▸'
+    diffLbl:'難度', diffNames:{normal:'尋常', hard:'修羅', hell:'地獄'},
+    diffDesc:function(d){ return '獸 HP ×' + d.hp + ' · 獸咬 ×' + d.atk + ' · 獸速 ×' + d.spd + ' · 亮牙 ' + d.tell + 's · 獸數 ×' + d.count + ' · 過波回命 ×' + d.heal; },
+    lockOn:'畫面已鎖定 — 點擊解鎖', lockOff:'畫面未鎖定 — 點擊鎖定', recHeal:'過波回命 HEALED'
   },
   en: { htmlLang:'en',
     wavePre:'WAVE ', wavePost:'', left:'LEFT', combo:'COMBO', hp:'HP', kills:'KILLS', best:'MAX COMBO',
@@ -300,7 +295,9 @@ var I18N = {
     over1:function(w,k,c){ return 'The Starbreaker fell in wave ' + w + ' — ' + k + ' kills. The name enters the record.'; },
     over2:function(w,k,c){ return 'The tide recedes; the star falls on the wild field. ' + k + ' kills, longest combo ' + c + '.'; },
     over3:function(w,k,c){ return 'First sortie, spent. Remember: step away in the 0.5s the fangs flash, and the bite cannot land.'; },
-    rwClear:'WAVE CLEARED', rwKills:'WAVE KILLS', rwCombo:'MAX COMBO', rwHeal:'HP RESTORED', rwSkip:'SKIP ▸'
+    diffLbl:'DIFFICULTY', diffNames:{normal:'NORMAL', hard:'ASURA', hell:'HELL'},
+    diffDesc:function(d){ return 'Beast HP ×' + d.hp + ' · bite ×' + d.atk + ' · speed ×' + d.spd + ' · fang flash ' + d.tell + 's · beasts ×' + d.count + ' · wave heal ×' + d.heal; },
+    lockOn:'Screen locked — tap to unlock', lockOff:'Screen unlocked — tap to lock', recHeal:'HEALED'
   },
   ja: { htmlLang:'ja',
     wavePre:'第 ', wavePost:' 波', left:'残獣', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
@@ -317,7 +314,9 @@ var I18N = {
     over1:function(w,k,c){ return '破軍の星、第 ' + w + ' 波の獣潮に墜つ —— 討伐 ' + k + '、その名は記録に残る。'; },
     over2:function(w,k,c){ return '獣の潮は退き、星は野に墜ちる。討伐 ' + k + ' 体、最長連撃 ' + c + '。'; },
     over3:function(w,k,c){ return '初陣、力尽き。覚えておけ：牙が光る 0.5 秒に離れれば、噛まれることはない。'; },
-    rwClear:'討伐完了', rwKills:'この波の討伐', rwCombo:'最大連撃', rwHeal:'命回復', rwSkip:'スキップ ▸'
+    diffLbl:'難易度', diffNames:{normal:'尋常', hard:'修羅', hell:'地獄'},
+    diffDesc:function(d){ return '獣 HP ×' + d.hp + ' · 牙咬み ×' + d.atk + ' · 獣速 ×' + d.spd + ' · 牙の光 ' + d.tell + 's · 獣数 ×' + d.count + ' · 波後回復 ×' + d.heal; },
+    lockOn:'画面ロック中 — タップで解除', lockOff:'画面ロック解除中 — タップでロック', recHeal:'回復 HEALED'
   },
   ko: { htmlLang:'ko',
     wavePre:'웨이브 ', wavePost:'', left:'남은 짐승', combo:'연격', hp:'생명', kills:'토벌', best:'최대 연격',
@@ -334,7 +333,9 @@ var I18N = {
     over1:function(w,k,c){ return '파군의 별, 웨이브 ' + w + '의 짐승 물결에 떨어지다 — 토벌 ' + k + ', 그 이름은 기록에 남는다.'; },
     over2:function(w,k,c){ return '짐승의 물결이 물러가고 별은 들판에 떨어진다. 토벌 ' + k + ' 마리, 최장 연격 ' + c + '.'; },
     over3:function(w,k,c){ return '첫 출전, 힘 다하다. 기억하라: 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다.'; },
-    rwClear:'토벌 완료', rwKills:'이번 웨이브 토벌', rwCombo:'최대 연격', rwHeal:'생명 회복', rwSkip:'건너뛰기 ▸'
+    diffLbl:'난이도', diffNames:{normal:'보통', hard:'수라', hell:'지옥'},
+    diffDesc:function(d){ return '짐승 HP ×' + d.hp + ' · 물기 ×' + d.atk + ' · 속도 ×' + d.spd + ' · 이빨 빛 ' + d.tell + '초 · 짐승 수 ×' + d.count + ' · 웨이브 회복 ×' + d.heal; },
+    lockOn:'화면 잠김 — 탭하여 해제', lockOff:'화면 풀림 — 탭하여 잠금', recHeal:'회복 HEALED'
   }
 };
 var LANG = 'zh';
@@ -360,11 +361,13 @@ function applyLang(lang, skipSave){
   setText('hint', t.hint);
   var ip = document.getElementById('introP'); if(ip) ip.innerHTML = t.intro;
   setText('ruleHitLbl', t.ruleHit); setText('ruleComboLbl', t.ruleCombo); setText('ruleComboVal', t.ruleComboVal);
-  setText('ruleBiteLbl', t.ruleBite); setText('ruleBiteVal', t.ruleBiteVal);
+  setText('ruleBiteLbl', t.ruleBite); setText('ruleBiteVal', tellFix(t.ruleBiteVal));
   setText('ruleWaveLbl', t.ruleWave); setText('ruleWaveVal', t.ruleWaveVal);
-  setText('controlsP', t.controls);
+  setText('controlsP', tellFix(t.controls));
   setText('startBtn', t.start); setText('retryBtn', t.retry);
-  setText('rwSkip', t.rwSkip);
+  setText('recHealK', t.recHeal);
+  syncDiff();
+  if(LOCK) LOCK.relabel();
   var ot = document.getElementById('overTitle'); if(ot && ot.childNodes[0]) ot.childNodes[0].nodeValue = t.overTitle;
   setText('overSub', t.overSub);
   setText('recKillsK', t.recKills); setText('recWaveK', t.recWave); setText('recComboK', t.recCombo); setText('recTimeK', t.recTime);
@@ -377,7 +380,7 @@ function applyLang(lang, skipSave){
     if(S.started && !S.over) syncHud();
     else if(S.over){
       document.getElementById('rCombo').innerHTML = S.bestCombo + ' <small>' + t.comboUnit + '</small>';
-      document.getElementById('overLine').textContent = S.wave>=6 ? t.over1(S.wave, S.kills, S.bestCombo) : S.wave>=3 ? t.over2(S.wave, S.kills, S.bestCombo) : t.over3(S.wave, S.kills, S.bestCombo);
+      document.getElementById('overLine').textContent = S.wave>=6 ? t.over1(S.wave, S.kills, S.bestCombo) : S.wave>=3 ? t.over2(S.wave, S.kills, S.bestCombo) : tellFix(t.over3(S.wave, S.kills, S.bestCombo));
     }
   }
 }
@@ -399,32 +402,65 @@ function pickType(wave){
   return pool[0];
 }
 
+/* ---------- 難度 difficulty — one table; the picker prints these exact numbers and the game applies them ----------
+   hp = beast HP ×, atk = bite damage ×, spd = beast speed ×, tell = fang-flash (bite telegraph) seconds,
+   count = beasts per wave ×, heal = wave-clear heal ×.  地獄 HELL: double HP, double bite, 0.3s flash, no heal. */
+var DIFFS = {
+  normal: { hp:1,   atk:1,   spd:1,    tell:.5, count:1,    heal:1  },
+  hard:   { hp:1.4, atk:1.5, spd:1.15, tell:.4, count:1.25, heal:.5 },
+  hell:   { hp:2,   atk:2,   spd:1.3,  tell:.3, count:1.5,  heal:0  }
+};
+var DIFF_KEY = 'starbreaker-diff', DIFF_ID = 'normal';
+try{ var savedDiff = window.localStorage.getItem(DIFF_KEY); if(savedDiff && DIFFS[savedDiff]) DIFF_ID = savedDiff; }catch(e){}
+function D(){ return DIFFS[DIFF_ID]; }
+var DIFF_ORDER = ['normal', 'hard', 'hell'];
+function nextDiff(){ return DIFF_ORDER[(DIFF_ORDER.indexOf(DIFF_ID) + 1) % DIFF_ORDER.length]; }
+function tellFix(str){ return String(str).replace(/0\.5/g, String(D().tell)); }
+function biteOf(e){ return Math.round(e.type.bite * D().atk); }
+function setDiff(id){
+  if(!DIFFS[id]) return;
+  if(S && S.started && !S.over) return;               /* a live round keeps the difficulty it started with */
+  DIFF_ID = id; try{ window.localStorage.setItem(DIFF_KEY, id); }catch(e){}
+  applyLang(LANG, true);
+}
+function syncDiff(){
+  var t = L();
+  var bs = document.querySelectorAll('.diffbtn');
+  for(var i=0;i<bs.length;i++){
+    bs[i].setAttribute('data-diff', DIFF_ID);
+    bs[i].querySelector('.diffLbl').textContent = t.diffLbl;
+    bs[i].querySelector('.diffName').textContent = t.diffNames[DIFF_ID];
+    bs[i].setAttribute('aria-label', t.diffLbl + ': ' + t.diffNames[DIFF_ID] + ' — ' + t.diffNames[nextDiff()] + ' ▸');
+  }
+  var ds = document.querySelectorAll('.diffdesc'); for(var k=0;k<ds.length;k++) ds[k].textContent = t.diffNames[DIFF_ID] + ' — ' + t.diffDesc(D());
+}
+
 /* ---------- state ---------- */
-var S = null;
+var S = null, LOCK = null;
 function newGame(){
   S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, vx:0, vy:0,
         wave:0, toSpawn:0, spawnT:0, spawnGap:1, intermission:1.2, enemies:[], parts:[], pops:[], gons:[],
         kills:0, waveKills:0, combo:0, comboT:0, bestCombo:0, atkCd:0, slashT:0, slashSide:1, trauma:0, hitstop:0,
-        hurtT:0, dashT:0, dashFxT:0, inCeremony:false, over:false, started:true, shakeX:0, shakeY:0, waveHpMul:1 };
+        hurtT:0, dashT:0, dashFxT:0, over:false, started:true, shakeX:0, shakeY:0, waveHpMul:1, diff:DIFF_ID, healTotal:0, log:[] };
   nextWave();
+  if(LOCK) LOCK.roundStart();   /* GAME FOCUS LOCK: a round start locks the screen */
 }
 function fmtTime(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
 
 /* ---------- waves: printed table drives spawning exactly ---------- */
-function waveCount(w){ return 6 + w*4; }                 /* 第N波獸數 */
+function waveCount(w){ return Math.round((6 + w*4) * D().count); }   /* 第N波獸數 × 難度 */
 function waveGap(w){ return Math.max(.34, 1.05 - w*.07); } /* 生成間隔 s */
-function waveHp(w){ return 1 + (w-1)*.18; }              /* 獸 HP 倍率 */
+function waveHp(w){ return Math.round((1 + (w-1)*.18) * D().hp * 100) / 100; }   /* 獸 HP 倍率 × 難度 */
+function waveHeal(){ return Math.max(0, Math.min(S.hpMax - S.hp, Math.round((6 + S.wave*2) * D().heal))); }
 function nextWave(){
   S.wave++; S.toSpawn = waveCount(S.wave); S.spawnGap = waveGap(S.wave); S.waveHpMul = waveHp(S.wave); S.spawnT = .4; S.waveKills = 0;
   showBanner(S.wave);
   document.getElementById('waveNum').textContent = S.wave;
   sWave();
 }
+/* the wave table is printed in the HUD pill — no banner pops over the play surface mid-round */
 function showBanner(w){
-  var b = document.getElementById('banner');
-  document.getElementById('bannerBig').textContent = waveTitle(w);
   document.getElementById('bannerSub').textContent = L().bannerSub(w, waveCount(w), waveHp(w).toFixed(2));
-  b.classList.add('show'); setTimeout(function(){ b.classList.remove('show'); }, 1900);
 }
 function spawn(){
   var tp = pickType(S.wave), a = Math.random()*Math.PI*2, d = 13 + Math.random()*5;
@@ -558,7 +594,7 @@ function update(dt){
 
   /* spawning */
   if(S.toSpawn>0){ S.spawnT -= dt; if(S.spawnT<=0){ spawn(); S.toSpawn--; S.spawnT = S.spawnGap; } }
-  else if(S.enemies.length===0 && !S.over && !S.inCeremony){ S.intermission -= dt; if(S.intermission<=0){ S.intermission = 2.2; startCeremony(); } }
+  else if(S.enemies.length===0 && !S.over){ S.intermission -= dt; if(S.intermission<=0){ S.intermission = 2.2; settleWave(); } }
 
   /* enemies */
   for(var i=S.enemies.length-1;i>=0;i--){
@@ -572,8 +608,8 @@ function update(dt){
     var dx = S.px-e.x, dy = S.py-e.y, dist = Math.hypot(dx,dy);
     if(e.stun>0){ e.stun -= dt; }  /* 踉蹌 — 中刀嗰下停頓，唔郁 */
     else if(e.state==='chase'){
-      if(dist > .95){ e.x += dx/dist*e.type.spd*dt; e.y += dy/dist*e.type.spd*dt; }
-      else if(e.biteCd<=0){ e.state='wind'; e.windT = .5; }  /* telegraph: 亮牙 0.5s */
+      if(dist > .95){ var bs = e.type.spd*D().spd; e.x += dx/dist*bs*dt; e.y += dy/dist*bs*dt; }
+      else if(e.biteCd<=0){ e.state='wind'; e.windT = D().tell; }  /* telegraph: 亮牙 0.5s（地獄 0.3s） */
     } else if(e.state==='wind'){
       e.windT -= dt;
       if(dist > 1.35){ e.state='chase'; }                    /* 行開就咬唔到 — fair */
@@ -585,9 +621,9 @@ function update(dt){
         if(sg==='claw') e.hopT = .3;                          /* 天狗俯衝 — 跳起爪撕 */
         if(sg==='slam') S.trauma = Math.min(1, S.trauma+.3);  /* 鬼重撃 — 落地額外震屏 */
         beastAtkFx(e, dx/(dist||1), dy/(dist||1));
-        S.hp -= e.type.bite; S.hurtT = .5; S.trauma = Math.min(1, S.trauma+.45);
+        var bite = biteOf(e); S.hp -= bite; S.hurtT = .5; S.trauma = Math.min(1, S.trauma+.45);
         document.getElementById('hurt').style.opacity = 1; setTimeout(function(){ document.getElementById('hurt').style.opacity = 0; }, 120);
-        addPop({x:S.px, y:S.py-0.4}, -e.type.bite, false); S.pops[S.pops.length-1].self = true;
+        addPop({x:S.px, y:S.py-0.4}, -bite, false); S.pops[S.pops.length-1].self = true;
         addGon(e, e.type.ono); sBite();
         if(S.hp<=0){ S.hp = 0; gameOver(); }
       }
@@ -616,60 +652,29 @@ function syncHud(){
   document.getElementById('timePill').textContent = fmtTime(S.runTime);
   var c = document.getElementById('combo'); if(S.combo>=10) c.classList.add('hot'); else c.classList.remove('hot');
 }
-/* ---------- 過關獎勵儀式 — 逐件彈出、計數跳升、最好嗰件（命回復）壓軸、可跳過；印幾多補幾多 ---------- */
-var CER = null, cerRaf = 0;
-function startCeremony(){
-  S.inCeremony = true;
-  var heal = Math.max(0, Math.min(S.hpMax - S.hp, 6 + S.wave*2));
-  CER = { heal: heal, t0: performance.now(), done: false,
-    items: [ { k: L().rwKills, v: S.waveKills, best: false },
-             { k: L().rwCombo, v: S.bestCombo, best: false },
-             { k: L().rwHeal,  v: heal, prefix: '+', best: true } ] };
-  document.getElementById('rwTitle').textContent = waveTitle(S.wave) + ' ' + L().rwClear;
-  var box = document.getElementById('rwItems'); box.innerHTML = '';
-  CER.items.forEach(function(it){
-    var row = document.createElement('div'); row.className = 'rw-item' + (it.best? ' best' : '');
-    var kEl = document.createElement('span'); kEl.className = 'k'; kEl.textContent = it.k;
-    var vEl = document.createElement('span'); vEl.className = 'v'; vEl.textContent = '0';
-    row.appendChild(kEl); row.appendChild(vEl); box.appendChild(row);
-    it.el = vEl; it.row = row; it.on = false;
-  });
-  document.getElementById('rewardScreen').classList.remove('hidden');
-  blip(660, .1, 'square', .12);
-  cerRaf = requestAnimationFrame(cerTick);
-}
-function cerTick(now){
-  if(!CER) return;
-  var el = (now - CER.t0)/1000;
-  CER.items.forEach(function(it, i){
-    var start = .35 + i*.6;
-    if(el >= start && !it.on){ it.on = true; it.row.classList.add('pop'); blip(it.best? 880 : 520 + i*90, .12, 'square', .13); }
-    if(it.on){ var p = Math.min(1, (el - start)/.5), e2 = 1 - Math.pow(1-p, 3); it.el.textContent = (it.prefix||'') + Math.round(it.v * e2); }
-  });
-  if(el > .35 + CER.items.length*.6 + .8){ finishCeremony(); return; }
-  cerRaf = requestAnimationFrame(cerTick);
-}
-function finishCeremony(){
-  if(!CER || CER.done) return; CER.done = true;
-  cancelAnimationFrame(cerRaf);
-  S.hp = Math.min(S.hpMax, S.hp + CER.heal);   /* 獎勵真落袋 — 儀式印嘅回復量就係入帳量 */
-  CER = null; S.inCeremony = false;
-  document.getElementById('rewardScreen').classList.add('hidden');
+/* ---------- 過波結算 — GAME FOCUS LOCK: no card or banner over the play surface mid-round.
+   The heal is paid at once into the HUD HP bar (printed = computed: HUD number = HP gained);
+   the per-wave ledger and the total heal are shown on the round-end record card. ---------- */
+function settleWave(){
+  var heal = waveHeal();
+  S.hp = Math.min(S.hpMax, S.hp + heal); S.healTotal += heal;
+  S.log.push({ wave:S.wave, kills:S.waveKills, heal:heal });
   nextWave(); syncHud();
 }
-document.getElementById('rwSkip').addEventListener('click', function(){ finishCeremony(); });
-document.getElementById('rewardScreen').addEventListener('click', function(e){ if(e.target === this) finishCeremony(); });
 
 function gameOver(){
+  if(S.over) return;
   S.over = true;
   document.getElementById('rKills').textContent = S.kills;
   document.getElementById('rWave').textContent = S.wave;
   document.getElementById('rCombo').innerHTML = S.bestCombo + ' <small>' + L().comboUnit + '</small>';
   document.getElementById('rTime').textContent = fmtTime(S.runTime);
+  document.getElementById('rHeal').textContent = '+' + (S.healTotal||0);
+  if(LOCK) LOCK.roundEnd();   /* round end releases the lock so the record card is free */
   document.getElementById('overLine').textContent =
     S.wave>=6 ? L().over1(S.wave, S.kills, S.bestCombo) :
     S.wave>=3 ? L().over2(S.wave, S.kills, S.bestCombo) :
-                L().over3(S.wave, S.kills, S.bestCombo);
+                tellFix(L().over3(S.wave, S.kills, S.bestCombo));
   setTimeout(function(){
     document.getElementById('overScreen').classList.remove('hidden');
     /* 結算數字 count-up — 記錄逐個跳升，唔係靜態貼出 */
@@ -836,6 +841,12 @@ document.getElementById('startBtn').addEventListener('click', function(){ audio(
 document.getElementById('retryBtn').addEventListener('click', function(){ audio(); document.getElementById('overScreen').classList.add('hidden'); newGame(); syncHud(); });
 var langBtns = document.querySelectorAll('.langbtn');
 for(var lb=0; lb<langBtns.length; lb++){ langBtns[lb].addEventListener('click', function(){ applyLang(this.getAttribute('data-lang')); }); }
+var diffBtns = document.querySelectorAll('.diffbtn');
+for(var db=0; db<diffBtns.length; db++){ diffBtns[db].addEventListener('click', function(){ setDiff(nextDiff()); });   /* one tap = next tier: 尋常 → 修羅 → 地獄 */ }
+if(window.DawnFocusLock){
+  LOCK = DawnFocusLock.mount(document.querySelector('#hud > .hudrow'), { inline:true, surface:document.getElementById('stage'),
+    label:function(locked){ return locked ? L().lockOn : L().lockOff; } });
+} else if(window.console){ console.warn('starbreaker: shared Dawn focus lock failed to load — GAME FOCUS LOCK toggle missing'); }
 /* idle backdrop state so canvas isn't black behind start card */
 S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, enemies:[], parts:[], pops:[], gons:[], slashT:0, slashSide:1, trauma:0, shakeX:0, shakeY:0, started:false, over:false, combo:0 };
 applyLang(LANG, true);
