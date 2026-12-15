@@ -7,9 +7,10 @@
     "test:gameplay": "node gameplay.mjs",
     "test:coverage-paths": "node coverage-paths.mjs",
     "test:coverage-paths-3": "node coverage-paths-3.mjs",
-    "test": "node screen-first.mjs && node gameplay.mjs && node focus-lock.mjs && node game-chrome.mjs && node coverage-paths.mjs && node coverage-paths-3.mjs",
+    "test": "node screen-first.mjs && node gameplay.mjs && node focus-lock.mjs && node game-chrome.mjs && node coverage-paths.mjs && node coverage-paths-3.mjs && node design-lint.mjs",
     "test:focus-lock": "node focus-lock.mjs",
-    "test:game-chrome": "node game-chrome.mjs"
+    "test:game-chrome": "node game-chrome.mjs",
+    "test:design-lint": "node design-lint.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0"

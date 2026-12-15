@@ -99,6 +99,15 @@
   .card h1{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,7vw,46px);margin:0;line-height:1.05;letter-spacing:.03em;}
   .card h1 .en{display:block;font-size:15px;letter-spacing:.34em;color:var(--bronze-hi);margin-top:6px;font-family:"IBM Plex Mono",monospace;font-weight:700;}
   .card p{color:var(--muted);font-size:14px;line-height:1.65;margin:12px 0 0;}
+  .howto{margin-top:12px;padding-top:4px;border-top:1px solid #35524a;}
+  .howto>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;color:var(--bronze-hi);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;font-weight:700;}
+  .howto>summary::-webkit-details-marker{display:none;}
+  .howto>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease-out;}
+  .howto[open]>summary::after{transform:rotate(-135deg) translate(-2px,0);}
+  .howto>summary:focus-visible{outline:2px solid var(--jade);outline-offset:2px;border-radius:6px;}
+  /* the how-to scrolls inside itself so the CTA below never leaves the one-screen card */
+  .howtoBody{max-height:34cqh;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#35524a transparent;padding-bottom:16px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);}
+  .howtoBody>p:first-child{margin-top:0;}
   .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
   .cta{margin-top:18px;width:100%;border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;border-radius:10px;
     font-family:"DotGothic16",sans-serif;font-size:24px;padding:12px;cursor:pointer;letter-spacing:.08em;}
@@ -211,6 +220,7 @@
           <button class="langbtn" data-lang="ko">한국어</button>
         </div>
         <h1>破軍<span class="en">STARBREAKER</span></h1>
+        <details class="howto" id="howTo"><summary id="howToSum">玩法說明</summary><div class="howtoBody">
         <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
         <div class="rules">
           <span class="pill jade"><span id="ruleHitLbl">一撃</span> <b>34</b></span>
@@ -219,6 +229,7 @@
           <span class="pill gold"><span id="ruleWaveLbl">波次</span> <b id="ruleWaveVal">愈深愈密</b></span>
         </div>
         <p style="font-size:12.5px" id="controlsP">操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。</p>
+        </div></details>
         <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><span class="diffLbl">難度</span> <b class="diffName">尋常</b> <span aria-hidden="true">▸</span></button></div>
         <p class="diffdesc"></p>
         <button class="cta" id="startBtn">出陣 — 第一波</button>
@@ -305,6 +316,7 @@ var I18N = {
     intro:'第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。',
     ruleHit:'一撃', ruleCombo:'連撃加成', ruleComboVal:'每10連 +2', ruleBite:'獸咬', ruleBiteVal:'先亮牙 0.5s 先落口', ruleWave:'波次', ruleWaveVal:'愈深愈密',
     controls:'操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。',
+    howTo:'玩法說明',
     start:'出陣 — 第一波', retry:'再戰 — 重返第一波',
     bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 獸 ' + n + ' 頭 · HP ×' + mul; },
     overTitle:'力盡', overSub:'STAR DOWN — 本局討伐記錄',
@@ -325,6 +337,7 @@ var I18N = {
     intro:'First-person musou mowing. The beast tide pours in from every side; you hold one great naginata and one word — <b style="color:#ffd23e">破 (BREAK)</b>. One wide sweep shatters everything inside the arc; the higher your combo, the harder you hit. Stand firm, turn, break.',
     ruleHit:'PER HIT', ruleCombo:'COMBO BONUS', ruleComboVal:'+2 per 10 combo', ruleBite:'BITE', ruleBiteVal:'fangs flash 0.5s first', ruleWave:'WAVES', ruleWaveVal:'deeper = denser',
     controls:'Controls: left stick / WASD to move · drag the right half of the screen to turn · BREAK button / click / Space to attack. Step away during the 0.5s fang flash and the bite misses — hits are judged by distance, and the printed number is exactly what is dealt.',
+    howTo:'How to play',
     start:'DEPLOY — WAVE 1', retry:'FIGHT AGAIN — BACK TO WAVE 1',
     bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — ' + n + ' BEASTS · HP ×' + mul; },
     overTitle:'FALLEN', overSub:'STAR DOWN — RUN RECORD',
@@ -345,6 +358,7 @@ var I18N = {
     intro:'一人称無双の草刈り。獣の潮は四方から押し寄せ、あなたの手には大薙刀と一文字 —— <b style="color:#ffd23e">破</b>。広掃一閃、弧の中の獣はすべて砕ける。連撃が伸びるほど威力も増す。構えて、振り向いて、破れ。',
     ruleHit:'一撃', ruleCombo:'連撃ボーナス', ruleComboVal:'10連ごとに +2', ruleBite:'牙咬み', ruleBiteVal:'牙が光る 0.5s が先', ruleWave:'ウェーブ', ruleWaveVal:'深いほど密',
     controls:'操作：左スティック / WASD で移動 · 画面右半分をドラッグで旋回 · 破ボタン / クリック / スペースで攻撃。牙が光る 0.5 秒の間に離れれば噛まれない —— 当たり判定は距離、表示された数字がそのままダメージ。',
+    howTo:'遊び方',
     start:'出陣 — 第一波', retry:'再戦 — 第一波へ',
     bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 獣 ' + n + ' 体 · HP ×' + mul; },
     overTitle:'力尽き', overSub:'STAR DOWN — 今回の討伐記録',
@@ -365,6 +379,7 @@ var I18N = {
     intro:'1인칭 무쌍 베기. 짐승의 물결이 사방에서 밀려오고, 당신 손에는 대나기나타 하나와 한 글자 — <b style="color:#ffd23e">파(破)</b>뿐. 넓게 한 번 휩쓸면 호 안의 짐승은 모두 부서진다. 연격이 오를수록 위력도 오른다. 버티고, 돌아서고, 깨뜨려라.',
     ruleHit:'일격', ruleCombo:'연격 보너스', ruleComboVal:'10연격마다 +2', ruleBite:'물기', ruleBiteVal:'이빨이 0.5초 먼저 빛난다', ruleWave:'웨이브', ruleWaveVal:'깊을수록 빽빽',
     controls:'조작: 왼쪽 스틱 / WASD 이동 · 화면 오른쪽 절반 드래그로 회전 · 파 버튼 / 클릭 / 스페이스로 공격. 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다 — 판정은 거리 기준, 표시된 숫자가 그대로 들어간다.',
+    howTo:'플레이 방법',
     start:'출진 — 웨이브 1', retry:'재전 — 웨이브 1로',
     bannerSub:function(w,n,mul){ return 'WAVE ' + w + ' — 짐승 ' + n + ' 마리 · HP ×' + mul; },
     overTitle:'전사', overSub:'STAR DOWN — 이번 토벌 기록',
@@ -403,7 +418,7 @@ function applyLang(lang, skipSave){
   setText('ruleHitLbl', t.ruleHit); setText('ruleComboLbl', t.ruleCombo); setText('ruleComboVal', t.ruleComboVal);
   setText('ruleBiteLbl', t.ruleBite); setText('ruleBiteVal', tellFix(t.ruleBiteVal));
   setText('ruleWaveLbl', t.ruleWave); setText('ruleWaveVal', t.ruleWaveVal);
-  setText('controlsP', tellFix(t.controls));
+  setText('controlsP', tellFix(t.controls)); setText('howToSum', t.howTo);
   setText('startBtn', t.start); setText('retryBtn', t.retry);
   setText('recHealK', t.recHeal);
   syncDiff();
