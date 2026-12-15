@@ -5,7 +5,9 @@
   "scripts": {
     "test:screen-first": "node screen-first.mjs",
     "test:gameplay": "node gameplay.mjs",
-    "test": "node screen-first.mjs && node gameplay.mjs && node focus-lock.mjs",
+    "test:coverage-paths": "node coverage-paths.mjs",
+    "test:coverage-paths-3": "node coverage-paths-3.mjs",
+    "test": "node screen-first.mjs && node gameplay.mjs && node focus-lock.mjs && node coverage-paths.mjs && node coverage-paths-3.mjs",
     "test:focus-lock": "node focus-lock.mjs"
   },
   "devDependencies": {
