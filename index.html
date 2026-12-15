@@ -37,7 +37,25 @@
   #combo{margin-left:auto;font-family:"DotGothic16",sans-serif;font-size:15px;}
   #combo.hot{border-color:var(--crit);color:#fff3c4;box-shadow:0 0 14px rgba(255,210,62,.35);}
   #combo b{font-size:20px;color:var(--crit);}
-  #stage{position:relative;flex:1;}
+  /* DAWN GAME CHROME (Dawn-Design §7 game chrome, shared lib dawn-game-chrome/v1): the HUD is the header along the
+     top, footer tabs along the bottom; the pinned stage sits between them (GAME FOCUS LOCK: chrome frames it). */
+  #wrap{--dgc-bg:rgba(11,16,14,.94);--dgc-ink:var(--text);--dgc-dim:var(--muted);--dgc-line:#35524a;--dgc-on:var(--jade);--dgc-font:"DotGothic16",sans-serif;}
+  #stage{position:absolute;left:0;right:0;top:var(--dgc-top,0px);bottom:var(--dgc-bottom,0px);}
+  .dgc-header #hud{padding:6px 10px;gap:5px;}
+  /* phone: the header stays three slim rows — each row keeps one line and scrolls sideways itself; the wave
+     table leads its row; the game mark yields its slot to the resources (the start card carries the name) */
+  @media (max-width:480px){
+    .dgc-header .hudrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;pointer-events:auto;}
+    .dgc-header .hudrow::-webkit-scrollbar{display:none;}
+    .dgc-header .hudrow > *{flex-shrink:0;}
+    .dgc-header #hpwrap{flex:1 0 120px;}
+    .dgc-header #markPill{display:none;}
+    .dgc-header #banner{order:-1;}
+  }
+  .dgc-tab{font-size:16px;}
+  .dgc-tab[aria-disabled=true]{opacity:.38;cursor:not-allowed;}
+  /* a start / record card owns the stage: play controls step aside instead of sitting painted-over under it */
+  #stage:has(> .screen:not(.hidden)) #touch, #stage:has(> .screen:not(.hidden)) #hint{visibility:hidden;}
   canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
   /* centre reticle */
   #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:4;opacity:.85;}
@@ -61,7 +79,7 @@
   .diffbtn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
   .diffdesc{font-size:12px !important;margin-top:6px !important;color:var(--text) !important;}
   /* touch controls */
-  #touch{position:absolute;inset:auto 0 0 0;padding:0 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none;}
+  #touch{position:absolute;inset:auto 0 0 0;padding:0 14px 12px;display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none;}
   #stick{width:118px;height:118px;border-radius:50%;background:rgba(16,24,20,.55);border:1.5px solid rgba(62,207,154,.45);position:relative;pointer-events:auto;flex:none;}
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(62,207,154,.28);border:1.5px solid var(--jade);transform:translate(-50%,-50%);}
   #stickLabel{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.2em;}
@@ -71,7 +89,7 @@
   #atkBtn:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
   #atkBtn small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;margin-top:2px;color:var(--bronze-hi);}
   #dashBtn{width:64px;height:44px;border-radius:999px;border:1.5px solid #35524a;background:rgba(16,24,20,.7);color:#c9f5e3;font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;}
-  #hint{position:absolute;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;
+  #hint{position:absolute;left:50%;bottom:140px;transform:translateX(-50%);z-index:4;pointer-events:none;
     font-size:12px;color:var(--muted);background:rgba(10,16,13,.7);padding:5px 12px;border-radius:999px;border:1px solid #2a3d36;white-space:nowrap;}
   @media (pointer:fine){ #hint{display:block;} }
   @media (pointer:coarse){ #hint{display:none;} }
@@ -116,9 +134,10 @@
     .screen:not(.hidden) .card, #startScreen .card h1, .cta::after, #overScreen:not(.hidden) .rec{animation:none !important;}
   }
   /* one-screen law: cards never push the page into scrolling, any language */
-  .screen{overflow:hidden;}
-  .card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;}
-  @media (max-height:660px){
+  .screen{overflow:hidden;container-type:size;}
+  .card{max-height:100%;overflow:hidden;}
+  /* compact when the STAGE (between header and footer tabs) is short, not the viewport */
+  @container (max-height:660px){
     .card{padding:14px 16px;}
     .card h1{font-size:30px;}
     .card p{font-size:12.5px;margin-top:8px;line-height:1.55;}
@@ -152,7 +171,7 @@
 
     <div id="hud">
       <div class="hudrow">
-        <span class="pill gold">破軍 <b>STARBREAKER</b></span>
+        <span class="pill gold" id="markPill">破軍 <b>STARBREAKER</b></span>
         <span class="pill jade" id="wavePill"><span id="wavePre">第 </span><b id="waveNum">1</b><span id="wavePost"> 波</span></span>
         <span class="pill dim"><span id="leftLbl">殘獸</span> <b id="leftNum" style="color:#eef5f0">0</b></span>
         <span class="pill" id="combo"><span id="comboLbl">連撃</span> <b id="comboNum">0</b></span>
@@ -230,11 +249,28 @@
         <button class="cta" id="retryBtn">再戰 — 重返第一波</button>
       </div>
     </div>
+
+    <!-- RECORDS (footer tab 戰績): best of every finished run, kept on this device -->
+    <div class="screen hidden" id="recScreen">
+      <div class="card">
+        <h1 id="recTitle">戰績<span class="en" id="recSub">BEST — 歷來最佳</span></h1>
+        <div class="recgrid">
+          <div class="rec"><div class="k" id="bestKillsK">討伐 KILLS</div><div class="v" id="bKills">—</div></div>
+          <div class="rec"><div class="k" id="bestWaveK">到達波次 WAVE</div><div class="v" id="bWave">—</div></div>
+          <div class="rec"><div class="k" id="bestComboK">最大連撃 MAX COMBO</div><div class="v" id="bCombo">—</div></div>
+          <div class="rec"><div class="k" id="bestTimeK">生存時間 SURVIVED</div><div class="v" id="bTime">—</div></div>
+        </div>
+        <p id="recLine">未有戰績 — 出陣一局即入冊。</p>
+        <button class="cta" id="recPlayBtn">出陣 — 第一波</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- GAME FOCUS LOCK — shared Dawn lib (one lock for every Dawn game), config only here -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<!-- DAWN GAME CHROME — shared Dawn lib (header + footer tabs, Dawn-Design §7), config only here -->
+<script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <script>
 "use strict";
 /* ============ 破軍 STARBREAKER — first-person Musou slice ============
@@ -278,7 +314,8 @@ var I18N = {
     over3:function(w,k,c){ return '初陣力盡。記住：獸亮牙嗰 0.5 秒，行開就唔會俾佢咬到。'; },
     diffLbl:'難度', diffNames:{normal:'尋常', hard:'修羅', hell:'地獄'},
     diffDesc:function(d){ return '獸 HP ×' + d.hp + ' · 獸咬 ×' + d.atk + ' · 獸速 ×' + d.spd + ' · 亮牙 ' + d.tell + 's · 獸數 ×' + d.count + ' · 過波回命 ×' + d.heal; },
-    lockOn:'畫面已鎖定 — 點擊解鎖', lockOff:'畫面未鎖定 — 點擊鎖定', recHeal:'過波回命 HEALED'
+    lockOn:'畫面已鎖定 — 點擊解鎖', lockOff:'畫面未鎖定 — 點擊鎖定', recHeal:'過波回命 HEALED',
+    tabPlay:'出陣', tabRec:'戰績', recTitle:'戰績', recSub:'BEST — 歷來最佳', recEmpty:'未有戰績 — 出陣一局即入冊。', recRuns:function(n){ return '已出陣 ' + n + ' 局'; }
   },
   en: { htmlLang:'en',
     wavePre:'WAVE ', wavePost:'', left:'LEFT', combo:'COMBO', hp:'HP', kills:'KILLS', best:'MAX COMBO',
@@ -297,7 +334,8 @@ var I18N = {
     over3:function(w,k,c){ return 'First sortie, spent. Remember: step away in the 0.5s the fangs flash, and the bite cannot land.'; },
     diffLbl:'DIFFICULTY', diffNames:{normal:'NORMAL', hard:'ASURA', hell:'HELL'},
     diffDesc:function(d){ return 'Beast HP ×' + d.hp + ' · bite ×' + d.atk + ' · speed ×' + d.spd + ' · fang flash ' + d.tell + 's · beasts ×' + d.count + ' · wave heal ×' + d.heal; },
-    lockOn:'Screen locked — tap to unlock', lockOff:'Screen unlocked — tap to lock', recHeal:'HEALED'
+    lockOn:'Screen locked — tap to unlock', lockOff:'Screen unlocked — tap to lock', recHeal:'HEALED',
+    tabPlay:'Play', tabRec:'Records', recTitle:'RECORDS', recSub:'BEST — ALL RUNS', recEmpty:'No record yet — finish one run to enter the book.', recRuns:function(n){ return n + (n===1 ? ' run' : ' runs') + ' fought'; }
   },
   ja: { htmlLang:'ja',
     wavePre:'第 ', wavePost:' 波', left:'残獣', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
@@ -316,7 +354,8 @@ var I18N = {
     over3:function(w,k,c){ return '初陣、力尽き。覚えておけ：牙が光る 0.5 秒に離れれば、噛まれることはない。'; },
     diffLbl:'難易度', diffNames:{normal:'尋常', hard:'修羅', hell:'地獄'},
     diffDesc:function(d){ return '獣 HP ×' + d.hp + ' · 牙咬み ×' + d.atk + ' · 獣速 ×' + d.spd + ' · 牙の光 ' + d.tell + 's · 獣数 ×' + d.count + ' · 波後回復 ×' + d.heal; },
-    lockOn:'画面ロック中 — タップで解除', lockOff:'画面ロック解除中 — タップでロック', recHeal:'回復 HEALED'
+    lockOn:'画面ロック中 — タップで解除', lockOff:'画面ロック解除中 — タップでロック', recHeal:'回復 HEALED',
+    tabPlay:'出陣', tabRec:'戦績', recTitle:'戦績', recSub:'BEST — 歴代最高', recEmpty:'まだ記録なし — 一戦終えれば記録される。', recRuns:function(n){ return '出陣 ' + n + ' 回'; }
   },
   ko: { htmlLang:'ko',
     wavePre:'웨이브 ', wavePost:'', left:'남은 짐승', combo:'연격', hp:'생명', kills:'토벌', best:'최대 연격',
@@ -335,7 +374,8 @@ var I18N = {
     over3:function(w,k,c){ return '첫 출전, 힘 다하다. 기억하라: 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다.'; },
     diffLbl:'난이도', diffNames:{normal:'보통', hard:'수라', hell:'지옥'},
     diffDesc:function(d){ return '짐승 HP ×' + d.hp + ' · 물기 ×' + d.atk + ' · 속도 ×' + d.spd + ' · 이빨 빛 ' + d.tell + '초 · 짐승 수 ×' + d.count + ' · 웨이브 회복 ×' + d.heal; },
-    lockOn:'화면 잠김 — 탭하여 해제', lockOff:'화면 풀림 — 탭하여 잠금', recHeal:'회복 HEALED'
+    lockOn:'화면 잠김 — 탭하여 해제', lockOff:'화면 풀림 — 탭하여 잠금', recHeal:'회복 HEALED',
+    tabPlay:'출진', tabRec:'전적', recTitle:'전적', recSub:'BEST — 역대 최고', recEmpty:'아직 기록 없음 — 한 판을 마치면 기록된다.', recRuns:function(n){ return '출진 ' + n + '회'; }
   }
 };
 var LANG = 'zh';
@@ -371,6 +411,11 @@ function applyLang(lang, skipSave){
   var ot = document.getElementById('overTitle'); if(ot && ot.childNodes[0]) ot.childNodes[0].nodeValue = t.overTitle;
   setText('overSub', t.overSub);
   setText('recKillsK', t.recKills); setText('recWaveK', t.recWave); setText('recComboK', t.recCombo); setText('recTimeK', t.recTime);
+  setText('bestKillsK', t.recKills); setText('bestWaveK', t.recWave); setText('bestComboK', t.recCombo); setText('bestTimeK', t.recTime);
+  var rt = document.getElementById('recTitle'); if(rt && rt.childNodes[0]) rt.childNodes[0].nodeValue = t.recTitle;
+  setText('recSub', t.recSub); setText('recPlayBtn', t.start);
+  if(typeof fillRecords === 'function') fillRecords();
+  if(typeof CHROME !== 'undefined' && CHROME) CHROME.relabel();
   var mb = document.getElementById('muteBtn'); if(mb) mb.textContent = muted ? t.soundOff : t.soundOn;
   var btns = document.querySelectorAll('.langbtn');
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-lang')===lang);
@@ -437,12 +482,36 @@ function syncDiff(){
 
 /* ---------- state ---------- */
 var S = null, LOCK = null;
+/* ---------- 戰績: best of every finished run (this device) ---------- */
+var BEST_KEY = 'starbreaker-best', CHROME = null;
+function loadBest(){ try{ var b = JSON.parse(window.localStorage.getItem(BEST_KEY) || 'null'); if(b && typeof b.runs === 'number') return b; }catch(e){} return null; }
+function saveBest(s){
+  var b = loadBest() || { kills:0, wave:0, combo:0, time:0, runs:0 };
+  b.kills = Math.max(b.kills, s.kills|0); b.wave = Math.max(b.wave, s.wave|0); b.combo = Math.max(b.combo, s.bestCombo|0);
+  b.time = Math.max(b.time, Math.floor(s.runTime||0)); b.runs++;
+  try{ window.localStorage.setItem(BEST_KEY, JSON.stringify(b)); }catch(e){}
+  return b;
+}
+function fillRecords(){
+  var b = loadBest(), t = L();
+  setText('bKills', b ? b.kills : '—'); setText('bWave', b ? b.wave : '—'); setText('bTime', b ? fmtTime(b.time) : '—');
+  var c = document.getElementById('bCombo'); if(c){ if(b) c.innerHTML = b.combo + ' <small>' + t.comboUnit + '</small>'; else c.textContent = '—'; }
+  setText('recLine', b ? t.recRuns(b.runs) : t.recEmpty);
+}
+function roundLive(){ return !!(S && S.started && !S.over); }
+function showScreen(id){ ['startScreen','overScreen','recScreen'].forEach(function(x){ var e = document.getElementById(x); if(e) e.classList.toggle('hidden', x !== id); }); }
+function chromeLive(live){
+  if(!CHROME) return;
+  if(live) CHROME.setActive('play');
+  var r = document.getElementById('dgcTab-records'); if(r) r.setAttribute('aria-disabled', live ? 'true' : 'false');
+}
 function newGame(){
   S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, vx:0, vy:0,
         wave:0, toSpawn:0, spawnT:0, spawnGap:1, intermission:1.2, enemies:[], parts:[], pops:[], gons:[],
         kills:0, waveKills:0, combo:0, comboT:0, bestCombo:0, atkCd:0, slashT:0, slashSide:1, trauma:0, hitstop:0,
         hurtT:0, dashT:0, dashFxT:0, over:false, started:true, shakeX:0, shakeY:0, waveHpMul:1, diff:DIFF_ID, healTotal:0, log:[] };
   nextWave();
+  chromeLive(true);
   if(LOCK) LOCK.roundStart();   /* GAME FOCUS LOCK: a round start locks the screen */
 }
 function fmtTime(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
@@ -665,6 +734,8 @@ function settleWave(){
 function gameOver(){
   if(S.over) return;
   S.over = true;
+  saveBest(S);
+  chromeLive(false);
   document.getElementById('rKills').textContent = S.kills;
   document.getElementById('rWave').textContent = S.wave;
   document.getElementById('rCombo').innerHTML = S.bestCombo + ' <small>' + L().comboUnit + '</small>';
@@ -676,6 +747,7 @@ function gameOver(){
     S.wave>=3 ? L().over2(S.wave, S.kills, S.bestCombo) :
                 tellFix(L().over3(S.wave, S.kills, S.bestCombo));
   setTimeout(function(){
+    if(CHROME && CHROME.active() !== 'play') return;   /* player already moved to 戰績 — keep that tab */
     document.getElementById('overScreen').classList.remove('hidden');
     /* 結算數字 count-up — 記錄逐個跳升，唔係靜態貼出 */
     var kT = S.kills, cT = S.bestCombo, t0 = performance.now();
@@ -839,6 +911,7 @@ function loop(ts){
 resize();
 document.getElementById('startBtn').addEventListener('click', function(){ audio(); document.getElementById('startScreen').classList.add('hidden'); newGame(); syncHud(); });
 document.getElementById('retryBtn').addEventListener('click', function(){ audio(); document.getElementById('overScreen').classList.add('hidden'); newGame(); syncHud(); });
+document.getElementById('recPlayBtn').addEventListener('click', function(){ audio(); document.getElementById('recScreen').classList.add('hidden'); if(CHROME) CHROME.setActive('play'); newGame(); syncHud(); });
 var langBtns = document.querySelectorAll('.langbtn');
 for(var lb=0; lb<langBtns.length; lb++){ langBtns[lb].addEventListener('click', function(){ applyLang(this.getAttribute('data-lang')); }); }
 var diffBtns = document.querySelectorAll('.diffbtn');
@@ -847,6 +920,19 @@ if(window.DawnFocusLock){
   LOCK = DawnFocusLock.mount(document.querySelector('#hud > .hudrow'), { inline:true, surface:document.getElementById('stage'),
     label:function(locked){ return locked ? L().lockOn : L().lockOff; } });
 } else if(window.console){ console.warn('starbreaker: shared Dawn focus lock failed to load — GAME FOCUS LOCK toggle missing'); }
+/* ---------- DAWN GAME CHROME: footer tabs 出陣 / 戰績 (header = the HUD) ----------
+   GAME FOCUS LOCK: mid-round the 戰績 tab is inert (aria-disabled) — no card opens over the play surface. */
+if(window.DawnGameChrome){
+  CHROME = DawnGameChrome.mount(document.getElementById('wrap'), { adopt:'#hud', active:'play', lang:function(){ return LANG; },
+    tabs:[{ key:'play', label:function(){ return L().tabPlay; } }, { key:'records', label:function(){ return L().tabRec; } }],
+    onTab:function(key){
+      if(roundLive()) return false;
+      if(key==='records'){ fillRecords(); showScreen('recScreen'); return true; }
+      showScreen(S && S.over ? 'overScreen' : 'startScreen'); return true;
+    } });
+  resize();
+  if(window.ResizeObserver){ try{ new ResizeObserver(resize).observe(document.getElementById('stage')); }catch(e){} }
+} else if(window.console){ console.warn('starbreaker: shared Dawn game chrome failed to load — header + footer tabs missing'); }
 /* idle backdrop state so canvas isn't black behind start card */
 S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, enemies:[], parts:[], pops:[], gons:[], slashT:0, slashSide:1, trauma:0, shakeX:0, shakeY:0, started:false, over:false, combo:0 };
 applyLang(LANG, true);
