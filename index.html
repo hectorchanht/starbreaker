@@ -54,6 +54,7 @@
   #wrap{--dgc-bg:rgba(11,16,14,.94);--dgc-ink:var(--text);--dgc-dim:var(--muted);--dgc-line:#35524a;--dgc-on:var(--jade);--dgc-font:"DotGothic16",sans-serif;}
   #stage{position:absolute;left:0;right:0;top:var(--dgc-top,0px);bottom:var(--dgc-bottom,0px);}
   .dgc-header #hud{padding:6px 10px;gap:5px;}
+  .dgc-header .hudrow:first-child{min-height:50px;padding-left:60px;}   /* the ⚙ corner is reserved from the first frame, so the stage never jumps when it mounts */
   /* phone: one slim bar of two rows (max 90px of 640), each on one line */
   @media (max-width:480px){
     .dgc-header .hudrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;pointer-events:auto;}

@@ -121,6 +121,15 @@ for (const lang of ["zh", "en", "ja", "ko"]) {
   check(g.low === "#glyph-hp-low", `(d) HP <= 30 switches the heart to the low-HP glyph (${g.low})`);
   await page.waitForTimeout(80); await shot(page, "combat-deep"); await page.close();
 }
+{ // (b) the stage must not jump while the late chrome (⚙, sound button) mounts
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { window.__tops = new Set(); const t = () => { const h = document.getElementById("dgcHeader"); if (h && h.querySelector("#hud") && document.documentElement.classList.contains("glyphs") && document.querySelector(".dawn-lock-toggle")) window.__tops.add(Math.round(h.getBoundingClientRect().height)); requestAnimationFrame(t); }; requestAnimationFrame(t); });
+  await page.route("**/dawn-game-settings.js", async (r) => { const res = await r.fetch(); await new Promise((f) => setTimeout(f, 700)); await r.fulfill({ response: res }); });
+  await page.goto(url, { waitUntil: "load" }); await page.waitForTimeout(900);
+  const tops = await page.evaluate(() => [...window.__tops]);
+  check(tops.length > 0 && Math.max(...tops) - Math.min(...tops) <= 2, `(b) header height stays put while ⚙ mounts (${JSON.stringify(tops)})`);
+  await page.close();
+}
 { // (d) lib down
   const page = await open("zh", { block: true });
   const t = await page.evaluate(() => ["startLbl", "dashLbl", "leftLbl"].map((id) => { document.getElementById("startScreen").classList.toggle("hidden", id !== "startLbl"); const r = document.getElementById(id).getBoundingClientRect(); return r.width > 10 && r.height > 8; }));
