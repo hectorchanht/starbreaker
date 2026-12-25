@@ -151,7 +151,7 @@ const touchHelper = () => {
   check(all(r.first, 34) && r.first.pops.join() === "34,34,34,34", `one sweep hits all 4 beasts for the printed 34 (${r.first.dealt} / ${r.first.pops})`);
   check(r.first.combo === 1 && r.first.best === 1, `…and counts as one combo step, not four (${r.first.combo})`);
   check(all(r.tier9, 34) && all(r.tier19, 36), `combo bonus steps at 10s only (combo 9: ${r.tier9.dealt[0]}, 19: ${r.tier19.dealt[0]})`);
-  check(all(r.crit20, 76) && r.crit20.pops.every((t) => t === "暴 76"), `combo-20 crit = 2 × (34+4) on every beast (${r.crit20.dealt} / ${r.crit20.pops[0]})`);
+  check(all(r.crit20, 76) && r.crit20.pops.every((t) => t === "76"), `combo-20 crit = 2 × (34+4) on every beast (${r.crit20.dealt} / ${r.crit20.pops[0]})`);
   check(r.keep.combo === 4 && r.keep.best === 40, `a shorter combo keeps the run's max combo (${r.keep.best})`);
   check(r.kills.join() === "4,4,1", `four beasts felled in one sweep = 4 kills, 4 wave kills, combo 1 (${r.kills})`);
   check(errors.length === 0, `no page errors ${JSON.stringify(errors)}`);

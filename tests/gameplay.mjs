@@ -146,7 +146,7 @@ async function fresh() {
   check(r.plain.dealt === 34 && r.plain.pop === "34" && r.plain.pill === "34", `plain hit: dealt ${r.plain.dealt} = pop "${r.plain.pop}" = pill ${r.plain.pill} (34)`);
   check(r.plain.combo === 1, `a landed sweep adds 1 combo (${r.plain.combo})`);
   check(r.pill10 === "36", `combo 10 pill prints 34 + 2 (${r.pill10})`);
-  check(r.crit.dealt === 72 && r.crit.pop === "暴 72", `combo-10 crit: dealt ${r.crit.dealt} = pop "${r.crit.pop}" (2 × 36)`);
+  check(r.crit.dealt === 72 && r.crit.pop === "72", `combo-10 crit: dealt ${r.crit.dealt} = pop "${r.crit.pop}" (2 × 36)`);
   check(r.miss.behind && r.miss.far && r.miss.combo === 0, `beasts behind / out of range untouched, no combo (${JSON.stringify(r.miss)})`);
   check(r.arc.inHit && !r.arc.outHit, `130° arc edge: 64° hit, 66° missed (${JSON.stringify(r.arc)})`);
   check(r.cooldown, "attack cooldown: second press inside .42s deals nothing");

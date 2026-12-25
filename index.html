@@ -34,32 +34,41 @@
   .pill.gold{border-color:#7a5c1e;color:#ffe9b0;} .pill.gold b{color:var(--bronze-hi);}
   .pill.red{border-color:#7a2b24;color:#ffc9c4;} .pill.red b{color:var(--danger);}
   .pill.dim{color:var(--muted);font-weight:500;}
+  /* ICON LAW (conv-1771): a play surface shows glyph + number. The words stay in the DOM for screen readers and are
+     spelled out behind the ? on the start card. Glyphs come from the shared Dawn Glyph Lib; if it fails to load,
+     html.glyphs is never set and the words show instead, so no control is ever blank. */
+  .g{display:none;flex:none;width:18px;height:18px;line-height:0;}
+  .glyphs .g{display:inline-block;} .g svg{width:100%;height:100%;display:block;}
+  .glyphs .w,.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+  .glyphs .w *,.sr *{position:absolute;width:1px;height:1px;overflow:hidden;}
   #hpwrap{flex:1;min-width:120px;max-width:340px;height:20px;background:rgba(10,16,13,.82);border:1px solid #35524a;border-radius:999px;overflow:hidden;position:relative;}
   #hpbar{height:100%;width:100%;background:linear-gradient(90deg,#1d7a5c,var(--jade));transition:width .18s ease;}
   #hpbar.low{background:linear-gradient(90deg,#8c231c,var(--danger));}
-  #hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000;}
+  #hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;line-height:1;font-weight:700;text-shadow:0 1px 2px #000;}
   #combo{margin-left:auto;font-family:"DotGothic16",sans-serif;font-size:15px;}
+  #hptext .g{width:13px;height:13px;}
   #combo.hot{border-color:var(--crit);color:#fff3c4;box-shadow:0 0 14px rgba(255,210,62,.35);}
-  #combo b{font-size:20px;color:var(--crit);}
+  #combo b{font-size:18px;color:var(--crit);min-width:1.2ch;text-align:right;}
   /* DAWN GAME CHROME (Dawn-Design §7 game chrome, shared lib dawn-game-chrome/v1): the HUD is the header along the
      top, footer tabs along the bottom; the pinned stage sits between them (GAME FOCUS LOCK: chrome frames it). */
   #wrap{--dgc-bg:rgba(11,16,14,.94);--dgc-ink:var(--text);--dgc-dim:var(--muted);--dgc-line:#35524a;--dgc-on:var(--jade);--dgc-font:"DotGothic16",sans-serif;}
   #stage{position:absolute;left:0;right:0;top:var(--dgc-top,0px);bottom:var(--dgc-bottom,0px);}
   .dgc-header #hud{padding:6px 10px;gap:5px;}
-  /* phone: the header stays three slim rows — each row keeps one line and scrolls sideways itself; the wave
-     table leads its row; the game mark yields its slot to the resources (the start card carries the name) */
+  /* phone: one slim bar of two rows (max 90px of 640), each on one line */
   @media (max-width:480px){
     .dgc-header .hudrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;pointer-events:auto;}
     .dgc-header .hudrow::-webkit-scrollbar{display:none;}
     .dgc-header .hudrow > *{flex-shrink:0;}
-    .dgc-header #hpwrap{flex:1 0 120px;}
-    .dgc-header #markPill{display:none;}
-    .dgc-header #banner{order:-1;}
+    .dgc-header #hpwrap{flex:1 0 110px;}
+    .dgc-header .hudrow{gap:4px;} .dgc-header .pill{padding:3px 6px;gap:3px;} .dgc-header .hudrow:first-child .g{width:16px;height:16px;} .dgc-header #combo b{font-size:17px;}
+    .dgc-header #hud{padding:4px 10px;gap:4px;} .dgc-header #hpwrap{height:18px;}
+    .dgc-header .hudrow:nth-child(2) .pill{padding:1px 7px;font-size:12px;} .dgc-header .hudrow:nth-child(2) b{font-size:13px;} .dgc-header .hudrow:nth-child(2) .g{width:14px;height:14px;}
   }
   .dgc-tab{font-size:16px;}
+  .dgc-tab .g{width:26px;height:26px;}
   .dgc-tab[aria-disabled=true]{opacity:.38;cursor:not-allowed;}
   /* a start / record card owns the stage: play controls step aside instead of sitting painted-over under it */
-  #stage:has(> .screen:not(.hidden)) #touch, #stage:has(> .screen:not(.hidden)) #hint{visibility:hidden;}
+  #stage:has(> .screen:not(.hidden)) #touch{visibility:hidden;}
   canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
   /* centre reticle */
   #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:4;opacity:.85;}
@@ -68,34 +77,36 @@
   #reticle::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%);}
   #vig{position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 90px rgba(0,0,0,.55);}
   #hurt{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,40,30,.45));opacity:0;transition:opacity .35s;}
-  /* wave table lives in the HUD (GAME FOCUS LOCK: nothing pops over the play surface mid-round) */
-  #banner{color:var(--bronze-hi);}
   /* GAME FOCUS LOCK toggle (shared Dawn lib) sits at the end of the top HUD row */
   #hud .dawn-lock-toggle{pointer-events:auto;--dfl-on:var(--jade);--dfl-on-ink:#06110c;}
   /* 難度 picker — each tier its own hue + fill when chosen */
   .diffbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;}
+  .diffbar .diffbtn{flex:1;}
   .diffbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
   .diffbtn{min-height:44px;min-width:64px;padding:6px 14px;border-radius:10px;border:1.5px solid #35524a;background:rgba(10,16,13,.6);color:var(--muted);
     font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;letter-spacing:.04em;}
-  .diffbtn .diffLbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;opacity:.8;}
+  .diffbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+  .diffbtn .g{width:22px;height:22px;} .diffbtn .pip{opacity:.28;}
+  .diffbtn[data-diff=normal] .pip:nth-of-type(-n+1),.diffbtn[data-diff=hard] .pip:nth-of-type(-n+2),.diffbtn[data-diff=hell] .pip{opacity:1;}
+  .diffbtn .next{width:12px;height:12px;margin-left:4px;opacity:.7;}
   .diffbtn[data-diff=normal]{background:rgba(29,122,92,.35);color:#eafff3;border-color:var(--jade);}
   .diffbtn[data-diff=hard]{background:#5a431a;color:#ffe9b0;border-color:var(--bronze-hi);border-style:double;border-width:3px;}
   .diffbtn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
-  .diffdesc{font-size:12px !important;margin-top:6px !important;color:var(--text) !important;}
+  /* what the tier does, as glyph + number; the sentence is in the ? panel */
+  .diffnums{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 18px;margin-top:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .diffnums span{display:inline-flex;align-items:center;gap:6px;} .diffnums .g{color:var(--jade);}
   /* touch controls */
   #touch{position:absolute;inset:auto 0 0 0;padding:0 14px 12px;display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none;}
-  #stick{width:118px;height:118px;border-radius:50%;background:rgba(16,24,20,.55);border:1.5px solid rgba(62,207,154,.45);position:relative;pointer-events:auto;flex:none;}
+  #stick{width:118px;height:118px;border-radius:50%;border:2px solid rgba(62,207,154,.5);position:relative;pointer-events:auto;flex:none;}   /* a ring, not a disc: the field shows through */
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(62,207,154,.28);border:1.5px solid var(--jade);transform:translate(-50%,-50%);}
-  #stickLabel{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.2em;}
   #btns{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto;}
   #atkBtn{width:96px;height:96px;border-radius:50%;border:2px solid var(--bronze-hi);background:radial-gradient(circle at 35% 30%,#5a431a,#2a1f0c 75%);color:#ffe9b0;
-    font-family:"DotGothic16",sans-serif;font-size:40px;line-height:1;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+    display:grid;place-items:center;
+    font-family:"DotGothic16",sans-serif;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  #atkBtn .g{width:50px;height:50px;}
   #atkBtn:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
-  #atkBtn small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;margin-top:2px;color:var(--bronze-hi);}
-  #dashBtn{width:64px;height:44px;border-radius:999px;border:1.5px solid #35524a;background:rgba(16,24,20,.7);color:#c9f5e3;font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;}
-  #hint{position:absolute;left:50%;bottom:140px;transform:translateX(-50%);z-index:4;pointer-events:none;
-    font-size:12px;color:var(--muted);background:rgba(10,16,13,.7);padding:5px 12px;border-radius:999px;border:1px solid #2a3d36;white-space:nowrap;}
-  @media (pointer:fine){ #hint{display:block;} }
+  #dashBtn{display:grid;place-items:center;width:64px;height:44px;border-radius:999px;border:1.5px solid #35524a;background:rgba(16,24,20,.7);color:#c9f5e3;font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;}
+  #dashBtn .g{width:26px;height:26px;}
   @media (pointer:coarse){ #hint{display:none;} }
   /* overlays */
   .screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,7,.78);backdrop-filter:blur(3px);}
@@ -103,22 +114,28 @@
   .card h1{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,7vw,46px);margin:0;line-height:1.05;letter-spacing:.03em;}
   .card h1 .en{display:block;font-size:15px;letter-spacing:.34em;color:var(--bronze-hi);margin-top:6px;font-family:"IBM Plex Mono",monospace;font-weight:700;}
   .card p{color:var(--muted);font-size:14px;line-height:1.65;margin:12px 0 0;}
-  .howto{margin-top:12px;padding-top:4px;border-top:1px solid #35524a;}
-  .howto>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;color:var(--bronze-hi);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;font-weight:700;}
+  .howto{margin-top:-40px;}   /* the ? sits at the end of the title row */
+  .howto:not([open])>.howtoBody{display:none;}
+  .howto>summary{list-style:none;cursor:pointer;width:44px;min-height:44px;margin-left:auto;display:grid;place-items:center;color:var(--bronze-hi);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;font-weight:700;}
   .howto>summary::-webkit-details-marker{display:none;}
-  .howto>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease-out;}
-  .howto[open]>summary::after{transform:rotate(-135deg) translate(-2px,0);}
+  .howto>summary .q{width:32px;height:32px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:17px;letter-spacing:0;}
+  .howto[open]>summary .q{background:var(--bronze-hi);color:var(--ink);}
   .howto>summary:focus-visible{outline:2px solid var(--jade);outline-offset:2px;border-radius:6px;}
   /* the how-to scrolls inside itself so the CTA below never leaves the one-screen card */
-  .howtoBody{max-height:34cqh;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#35524a transparent;padding-bottom:16px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);}
+  .howtoBody .pill{white-space:normal;border-radius:12px;}
+  .howtoBody{margin-top:8px;max-height:40cqh;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#35524a transparent;padding-bottom:16px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);}
   .howtoBody>p:first-child{margin-top:0;}
+  .legend{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:13px;color:var(--text);}
+  .legend li{display:flex;align-items:center;gap:7px;min-width:0;} .legend .g{color:var(--bronze-hi);}
   .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
   .cta{margin-top:18px;width:100%;border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;border-radius:10px;
-    font-family:"DotGothic16",sans-serif;font-size:24px;padding:12px;cursor:pointer;letter-spacing:.08em;}
+    font-family:"DotGothic16",sans-serif;font-size:24px;padding:12px;cursor:pointer;letter-spacing:.08em;display:grid;place-items:center;}
+  .cta .g{width:34px;height:34px;}
   .cta:active{transform:scale(.98);}
   .recgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
   .rec{background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 12px;}
-  .rec .k{font-size:11px;color:var(--muted);letter-spacing:.14em;}
+  .rec .k{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);letter-spacing:.14em;}
+  .rec .k .g{width:15px;height:15px;color:var(--bronze-hi);}
   .rec .v{font-size:26px;font-weight:700;margin-top:2px;}
   .rec .v small{font-size:13px;color:var(--muted);font-weight:500;}
   #overTitle{color:#ffb3ad;}
@@ -185,32 +202,23 @@
 
     <div id="hud">
       <div class="hudrow">
-        <span class="pill gold" id="markPill">破軍 <b>STARBREAKER</b></span>
-        <span class="pill jade" id="wavePill"><span id="wavePre">第 </span><b id="waveNum">1</b><span id="wavePost"> 波</span></span>
-        <span class="pill dim"><span id="leftLbl">殘獸</span> <b id="leftNum" style="color:#eef5f0">0</b></span>
-        <span class="pill" id="combo"><span id="comboLbl">連撃</span> <b id="comboNum">0</b></span>
+        <span class="pill jade" id="wavePill"><i class="g" data-g="wave"></i><span class="w" id="wavePre">第 </span><b id="waveNum">1</b><span class="w" id="wavePost"> 波</span><span class="sr" id="banner" role="status"><span id="bannerSub">WAVE 1</span></span></span>
+        <span class="pill dim"><i class="g" data-g="beast"></i><span class="w" id="leftLbl">殘獸</span> <b id="leftNum" style="color:#eef5f0">0</b></span>
+        <span class="pill" id="combo"><i class="g" data-g="flame"></i><span class="w" id="comboLbl">連撃</span> <b id="comboNum">0</b><span class="sr"><span id="bestLbl">最大連撃</span> <b id="bestCombo">0</b></span></span>
       </div>
       <div class="hudrow">
-        <div id="hpwrap"><div id="hpbar"></div><div id="hptext">命 100 / 100</div></div>
-        <span class="pill jade"><span id="killLbl">討伐</span> <b id="killNum">0</b></span>
-        <span class="pill gold"><span id="bestLbl">最大連撃</span> <b id="bestCombo">0</b></span>
-        <button class="pill" id="muteBtn" aria-label="靜音切換">音 ON</button>
-      </div>
-      <div class="hudrow">
-        <span class="pill dim" id="weaponPill">武器 破軍大薙刀</span>
-        <span class="pill dim"><span id="dmgLbl">一撃</span> <b style="color:#eef5f0" id="dmgPill">34</b> · <span id="rangeLbl">範圍</span> <b style="color:#eef5f0">3.4m</b> · <span id="arcLbl">弧</span> <b style="color:#eef5f0">130°</b></span>
+        <div id="hpwrap"><div id="hpbar"></div><div id="hptext"><i class="g" id="hpGlyph" data-g="hp-ok"></i><span class="w" id="hpLbl">命 </span><span id="hpNum">100 / 100</span></div></div>
+        <span class="pill gold"><i class="g" data-g="hp-ko"></i><span class="w" id="killLbl">討伐</span> <b id="killNum">0</b></span>
         <span class="pill dim" id="timePill">00:00</span>
-        <span class="pill dim" id="banner"><span id="bannerSub">WAVE 1</span></span>
+        <button class="pill" id="muteBtn" aria-label="靜音切換">音 ON</button>
       </div>
     </div>
 
-    <div id="hint">WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走</div>
-
     <div id="touch">
-      <div id="stick"><div id="stickKnob"></div><div id="stickLabel">移動</div></div>
+      <div id="stick"><div id="stickKnob"></div><span class="sr" id="stickLabel">移動</span></div>
       <div id="btns">
-        <button id="dashBtn">疾走</button>
-        <button id="atkBtn">破<small id="atkSub">SWEEP</small></button>
+        <button id="dashBtn"><i class="g" data-g="dash"></i><span class="w" id="dashLbl">疾走</span></button>
+        <button id="atkBtn"><i class="g" data-g="act-fight"></i><span class="w">破 <span id="atkSub">SWEEP</span></span></button>
       </div>
     </div>
 
@@ -224,20 +232,26 @@
           <button class="langbtn" data-lang="ja">日本語</button>
           <button class="langbtn" data-lang="ko">한국어</button>
         </div>
-        <h1>破軍<span class="en">STARBREAKER</span></h1>
-        <details class="howto" id="howTo"><summary id="howToSum">玩法說明</summary><div class="howtoBody">
+        <h1>破軍<span class="sr"> STARBREAKER</span></h1>
+        <details class="howto" id="howTo"><summary><span class="q" aria-hidden="true">?</span><span class="sr" id="howToSum">玩法說明</span></summary><div class="howtoBody">
         <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
         <div class="rules">
-          <span class="pill jade"><span id="ruleHitLbl">一撃</span> <b>34</b></span>
+          <span class="pill jade"><span id="dmgLbl">一撃</span> <b id="dmgPill">34</b></span>
+          <span class="pill"><span id="rangeLbl">範圍</span> <b>3.4m</b></span>
+          <span class="pill"><span id="arcLbl">弧</span> <b>130°</b></span>
           <span class="pill"><span id="ruleComboLbl">連撃加成</span> <b id="ruleComboVal">每10連 +2</b></span>
           <span class="pill red"><span id="ruleBiteLbl">獸咬</span> <b id="ruleBiteVal">先亮牙 0.5s 先落口</b></span>
           <span class="pill gold"><span id="ruleWaveLbl">波次</span> <b id="ruleWaveVal">愈深愈密</b></span>
         </div>
         <p style="font-size:12.5px" id="controlsP">操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。</p>
-        </div></details>
-        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><span class="diffLbl">難度</span> <b class="diffName">尋常</b> <span aria-hidden="true">▸</span></button></div>
+        <p id="hint"></p>
         <p class="diffdesc"></p>
-        <button class="cta" id="startBtn">出陣 — 第一波</button>
+        <ul class="legend" id="legend"></ul>
+        </div></details>
+        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
+        <div class="diffnums" aria-hidden="true"><span><i class="g" data-g="hp-ok"></i><b data-n="hp"></b></span><span><i class="g" data-g="act-fight"></i><b data-n="atk"></b></span><span><i class="g" data-g="speed"></i><b data-n="spd"></b></span><span><i class="g" data-g="tstop"></i><b data-n="tell"></b></span><span><i class="g" data-g="beast"></i><b data-n="count"></b></span><span><i class="g" data-g="pouch"></i><b data-n="heal"></b></span></div>
+        <p class="diffdesc sr"></p>
+        <button class="cta" id="startBtn"><i class="g" data-g="play"></i><span class="w" id="startLbl">出陣 — 第一波</span></button>
       </div>
     </div>
 
@@ -253,16 +267,17 @@
         </div>
         <h1 id="overTitle">力盡<span class="en" id="overSub">STAR DOWN — 本局討伐記錄</span></h1>
         <div class="recgrid">
-          <div class="rec"><div class="k" id="recKillsK">討伐 KILLS</div><div class="v" id="rKills">0</div></div>
-          <div class="rec"><div class="k" id="recWaveK">到達波次 WAVE</div><div class="v" id="rWave">1</div></div>
-          <div class="rec"><div class="k" id="recComboK">最大連撃 MAX COMBO</div><div class="v" id="rCombo">0 <small>連</small></div></div>
-          <div class="rec"><div class="k" id="recTimeK">生存時間 SURVIVED</div><div class="v" id="rTime">00:00</div></div>
-          <div class="rec" style="grid-column:1/-1"><div class="k" id="recHealK">過波回命 HEALED</div><div class="v" id="rHeal">+0</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="hp-ko"></i><span id="recKillsK">討伐 KILLS</span></div><div class="v" id="rKills">0</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="wave"></i><span id="recWaveK">到達波次 WAVE</span></div><div class="v" id="rWave">1</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="flame"></i><span id="recComboK">最大連撃 MAX COMBO</span></div><div class="v" id="rCombo">0 <small>連</small></div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="tstop"></i><span id="recTimeK">生存時間 SURVIVED</span></div><div class="v" id="rTime">00:00</div></div>
+          <div class="rec" style="grid-column:1/-1"><div class="k"><i class="g" data-g="pouch"></i><span id="recHealK">過波回命 HEALED</span></div><div class="v" id="rHeal">+0</div></div>
         </div>
         <p id="overLine">獸潮退去，星墜於野。</p>
-        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><span class="diffLbl">難度</span> <b class="diffName">尋常</b> <span aria-hidden="true">▸</span></button></div>
-        <p class="diffdesc"></p>
-        <button class="cta" id="retryBtn">再戰 — 重返第一波</button>
+        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
+        <div class="diffnums" aria-hidden="true"><span><i class="g" data-g="hp-ok"></i><b data-n="hp"></b></span><span><i class="g" data-g="act-fight"></i><b data-n="atk"></b></span><span><i class="g" data-g="speed"></i><b data-n="spd"></b></span><span><i class="g" data-g="tstop"></i><b data-n="tell"></b></span><span><i class="g" data-g="beast"></i><b data-n="count"></b></span><span><i class="g" data-g="pouch"></i><b data-n="heal"></b></span></div>
+        <p class="diffdesc sr"></p>
+        <button class="cta" id="retryBtn"><i class="g" data-g="play"></i><span class="w" id="retryLbl">再戰 — 重返第一波</span></button>
       </div>
     </div>
 
@@ -271,13 +286,13 @@
       <div class="card">
         <h1 id="recTitle">戰績<span class="en" id="recSub">BEST — 歷來最佳</span></h1>
         <div class="recgrid">
-          <div class="rec"><div class="k" id="bestKillsK">討伐 KILLS</div><div class="v" id="bKills">—</div></div>
-          <div class="rec"><div class="k" id="bestWaveK">到達波次 WAVE</div><div class="v" id="bWave">—</div></div>
-          <div class="rec"><div class="k" id="bestComboK">最大連撃 MAX COMBO</div><div class="v" id="bCombo">—</div></div>
-          <div class="rec"><div class="k" id="bestTimeK">生存時間 SURVIVED</div><div class="v" id="bTime">—</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="hp-ko"></i><span id="bestKillsK">討伐 KILLS</span></div><div class="v" id="bKills">—</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="wave"></i><span id="bestWaveK">到達波次 WAVE</span></div><div class="v" id="bWave">—</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="flame"></i><span id="bestComboK">最大連撃 MAX COMBO</span></div><div class="v" id="bCombo">—</div></div>
+          <div class="rec"><div class="k"><i class="g" data-g="tstop"></i><span id="bestTimeK">生存時間 SURVIVED</span></div><div class="v" id="bTime">—</div></div>
         </div>
         <p id="recLine">未有戰績 — 出陣一局即入冊。</p>
-        <button class="cta" id="recPlayBtn">出陣 — 第一波</button>
+        <button class="cta" id="recPlayBtn"><i class="g" data-g="play"></i><span class="w" id="recPlayLbl">出陣 — 第一波</span></button>
       </div>
     </div>
   </div>
@@ -287,6 +302,8 @@
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
 <!-- DAWN GAME CHROME — shared Dawn lib (header + footer tabs, Dawn-Design §7), config only here -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
+<!-- DAWN GLYPH LIB — shared silhouettes, one id = one meaning (Dawn-Glyph-Dictionary); never a private copy here -->
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js"></script>
 <script>
 "use strict";
 /* ============ 破軍 STARBREAKER — first-person Musou slice ============
@@ -308,6 +325,13 @@ function sDie(){ blip(90,.28,'sawtooth',.18,-55); noiseBurst(.22,.16,300); }
 function sBite(){ blip(120,.16,'sawtooth',.2,-60); }
 function sWave(){ blip(392,.12,'square',.12); setTimeout(function(){blip(523,.12,'square',.12);},110); setTimeout(function(){blip(784,.2,'square',.14);},220); }
 
+/* ---------- glyphs: every <i class="g" data-g="id"> is drawn from the shared lib ---------- */
+var GL = window.DawnGlyph || null;
+function drawGlyph(el, id){ if(GL && el && el.getAttribute('data-drawn') !== id){ GL.mountSprite([id]); el.innerHTML = GL.use(id); el.setAttribute('data-g', id); el.setAttribute('data-drawn', id); } }
+function drawGlyphs(root){ var gs = (root||document).querySelectorAll('.g[data-g]'); for(var i=0;i<gs.length;i++) drawGlyph(gs[i], gs[i].getAttribute('data-g')); }
+if(GL){ try{ drawGlyphs(); document.documentElement.classList.add('glyphs'); }catch(e){ GL = null; if(window.console) console.warn('starbreaker: ' + e.message + ' — words shown instead of glyphs'); } }
+else if(window.console){ console.warn('starbreaker: shared Dawn glyph lib failed to load — words shown instead of glyphs'); }
+
 /* ---------- i18n: 繁體中文 / English / 日本語 / 한국어 ----------
    Covers every UI string. The Japanese onomatopoeia impact layer
    (ドン！ バキッ ズバッ ガブッ …) is shared combat language and is
@@ -316,10 +340,10 @@ var I18N = {
   zh: { htmlLang:'zh-Hant',
     wavePre:'第 ', wavePost:' 波', left:'殘獸', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
     soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範圍', arc:'弧',
-    move:'移動', dash:'疾走', atkSub:'SWEEP', crit:'暴 ',
+    move:'移動', dash:'疾走', atkSub:'SWEEP',
     hint:'WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走',
     intro:'第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。',
-    ruleHit:'一撃', ruleCombo:'連撃加成', ruleComboVal:'每10連 +2', ruleBite:'獸咬', ruleBiteVal:'先亮牙 0.5s 先落口', ruleWave:'波次', ruleWaveVal:'愈深愈密',
+    ruleCombo:'連撃加成', ruleComboVal:'每10連 +2', ruleBite:'獸咬', ruleBiteVal:'先亮牙 0.5s 先落口', ruleWave:'波次', ruleWaveVal:'愈深愈密',
     controls:'操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。',
     howTo:'玩法說明',
     start:'出陣 — 第一波', retry:'再戰 — 重返第一波',
@@ -337,10 +361,10 @@ var I18N = {
   en: { htmlLang:'en',
     wavePre:'WAVE ', wavePost:'', left:'LEFT', combo:'COMBO', hp:'HP', kills:'KILLS', best:'MAX COMBO',
     soundOn:'SOUND ON', soundOff:'SOUND OFF', weapon:'WEAPON · GREAT NAGINATA', dmg:'DMG', range:'RANGE', arc:'ARC',
-    move:'MOVE', dash:'DASH', atkSub:'SWEEP', crit:'CRIT ',
+    move:'MOVE', dash:'DASH', atkSub:'SWEEP',
     hint:'WASD move · drag mouse / ←→ turn · click / Space BREAK (wide sweep) · Shift dash',
     intro:'First-person musou mowing. The beast tide pours in from every side; you hold one great naginata and one word — <b style="color:#ffd23e">破 (BREAK)</b>. One wide sweep shatters everything inside the arc; the higher your combo, the harder you hit. Stand firm, turn, break.',
-    ruleHit:'PER HIT', ruleCombo:'COMBO BONUS', ruleComboVal:'+2 per 10 combo', ruleBite:'BITE', ruleBiteVal:'fangs flash 0.5s first', ruleWave:'WAVES', ruleWaveVal:'deeper = denser',
+    ruleCombo:'COMBO BONUS', ruleComboVal:'+2 per 10 combo', ruleBite:'BITE', ruleBiteVal:'fangs flash 0.5s first', ruleWave:'WAVES', ruleWaveVal:'deeper = denser',
     controls:'Controls: left stick / WASD to move · drag the right half of the screen to turn · BREAK button / click / Space to attack. Step away during the 0.5s fang flash and the bite misses — hits are judged by distance, and the printed number is exactly what is dealt.',
     howTo:'How to play',
     start:'DEPLOY — WAVE 1', retry:'FIGHT AGAIN — BACK TO WAVE 1',
@@ -358,10 +382,10 @@ var I18N = {
   ja: { htmlLang:'ja',
     wavePre:'第 ', wavePost:' 波', left:'残獣', combo:'連撃', hp:'命', kills:'討伐', best:'最大連撃',
     soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範囲', arc:'弧',
-    move:'移動', dash:'疾走', atkSub:'スイープ', crit:'会心 ',
+    move:'移動', dash:'疾走', atkSub:'スイープ',
     hint:'WASD 移動 · マウスドラッグ / ←→ 旋回 · クリック / スペース 破（広掃）· Shift 疾走',
     intro:'一人称無双の草刈り。獣の潮は四方から押し寄せ、あなたの手には大薙刀と一文字 —— <b style="color:#ffd23e">破</b>。広掃一閃、弧の中の獣はすべて砕ける。連撃が伸びるほど威力も増す。構えて、振り向いて、破れ。',
-    ruleHit:'一撃', ruleCombo:'連撃ボーナス', ruleComboVal:'10連ごとに +2', ruleBite:'牙咬み', ruleBiteVal:'牙が光る 0.5s が先', ruleWave:'ウェーブ', ruleWaveVal:'深いほど密',
+    ruleCombo:'連撃ボーナス', ruleComboVal:'10連ごとに +2', ruleBite:'牙咬み', ruleBiteVal:'牙が光る 0.5s が先', ruleWave:'ウェーブ', ruleWaveVal:'深いほど密',
     controls:'操作：左スティック / WASD で移動 · 画面右半分をドラッグで旋回 · 破ボタン / クリック / スペースで攻撃。牙が光る 0.5 秒の間に離れれば噛まれない —— 当たり判定は距離、表示された数字がそのままダメージ。',
     howTo:'遊び方',
     start:'出陣 — 第一波', retry:'再戦 — 第一波へ',
@@ -379,10 +403,10 @@ var I18N = {
   ko: { htmlLang:'ko',
     wavePre:'웨이브 ', wavePost:'', left:'남은 짐승', combo:'연격', hp:'생명', kills:'토벌', best:'최대 연격',
     soundOn:'소리 ON', soundOff:'소리 OFF', weapon:'무기 파군 대나기나타', dmg:'일격', range:'범위', arc:'호',
-    move:'이동', dash:'질주', atkSub:'휩쓸기', crit:'치명 ',
+    move:'이동', dash:'질주', atkSub:'휩쓸기',
     hint:'WASD 이동 · 마우스 드래그 / ←→ 회전 · 클릭 / 스페이스 파(넓은 휩쓸기) · Shift 질주',
     intro:'1인칭 무쌍 베기. 짐승의 물결이 사방에서 밀려오고, 당신 손에는 대나기나타 하나와 한 글자 — <b style="color:#ffd23e">파(破)</b>뿐. 넓게 한 번 휩쓸면 호 안의 짐승은 모두 부서진다. 연격이 오를수록 위력도 오른다. 버티고, 돌아서고, 깨뜨려라.',
-    ruleHit:'일격', ruleCombo:'연격 보너스', ruleComboVal:'10연격마다 +2', ruleBite:'물기', ruleBiteVal:'이빨이 0.5초 먼저 빛난다', ruleWave:'웨이브', ruleWaveVal:'깊을수록 빽빽',
+    ruleCombo:'연격 보너스', ruleComboVal:'10연격마다 +2', ruleBite:'물기', ruleBiteVal:'이빨이 0.5초 먼저 빛난다', ruleWave:'웨이브', ruleWaveVal:'깊을수록 빽빽',
     controls:'조작: 왼쪽 스틱 / WASD 이동 · 화면 오른쪽 절반 드래그로 회전 · 파 버튼 / 클릭 / 스페이스로 공격. 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다 — 판정은 거리 기준, 표시된 숫자가 그대로 들어간다.',
     howTo:'플레이 방법',
     start:'출진 — 웨이브 1', retry:'재전 — 웨이브 1로',
@@ -408,6 +432,24 @@ function waveTitle(w){
   return w<=10 ? '第'+kanji[w]+'波' : '第'+w+'波';
 }
 function setText(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+/* the ? panel spells out every glyph of the play surface, then the beasts by name */
+function fillLegend(){
+  var ul = document.getElementById('legend'), t = L(); if(!ul || typeof ROSTER === 'undefined') return;
+  var rows = [['wave',t.ruleWave],['beast',t.left],['flame',t.combo],['hp-ok',t.hp],['hp-ko',t.kills],['act-fight',t.weapon],['dash',t.dash],['star',t.recTitle]]
+    .concat(ROSTER.map(function(tp){ return [tp.glyph, beastName(tp) + ' ' + tp.hp]; }));
+  ul.innerHTML = rows.map(function(x){ return '<li><i class="g" aria-hidden="true" data-g="' + x[0] + '"></i><span>' + x[1] + '</span></li>'; }).join('');
+  drawGlyphs(ul);
+}
+/* footer tabs: the shared chrome writes the words, the glyph carries them on screen */
+var TAB_GLYPH = { play:'act-fight', records:'star' };
+function glyphTabs(){
+  if(!GL || !CHROME) return;
+  Object.keys(TAB_GLYPH).forEach(function(k){
+    var b = document.getElementById('dgcTab-' + k); if(!b) return;
+    var word = b.textContent; b.innerHTML = '<i class="g" data-g="' + TAB_GLYPH[k] + '"></i><span class="w"></span>';
+    b.lastChild.textContent = word; b.title = word; drawGlyphs(b);
+  });
+}
 function applyLang(lang, skipSave){
   if(!I18N[lang]) lang = 'zh';
   LANG = lang; var t = L();
@@ -415,16 +457,16 @@ function applyLang(lang, skipSave){
   document.documentElement.lang = t.htmlLang;
   setText('wavePre', t.wavePre); setText('wavePost', t.wavePost);
   setText('leftLbl', t.left); setText('comboLbl', t.combo);
-  setText('killLbl', t.kills); setText('bestLbl', t.best);
-  setText('weaponPill', t.weapon); setText('dmgLbl', t.dmg); setText('rangeLbl', t.range); setText('arcLbl', t.arc);
-  setText('stickLabel', t.move); setText('dashBtn', t.dash); setText('atkSub', t.atkSub);
+  setText('killLbl', t.kills); setText('bestLbl', t.best); setText('hpLbl', t.hp + ' ');
+  setText('dmgLbl', t.dmg); setText('rangeLbl', t.range); setText('arcLbl', t.arc);
+  setText('stickLabel', t.move); setText('dashLbl', t.dash); setText('atkSub', t.atkSub);
   setText('hint', t.hint);
   var ip = document.getElementById('introP'); if(ip) ip.innerHTML = t.intro;
-  setText('ruleHitLbl', t.ruleHit); setText('ruleComboLbl', t.ruleCombo); setText('ruleComboVal', t.ruleComboVal);
+  setText('ruleComboLbl', t.ruleCombo); setText('ruleComboVal', t.ruleComboVal);
   setText('ruleBiteLbl', t.ruleBite); setText('ruleBiteVal', tellFix(t.ruleBiteVal));
   setText('ruleWaveLbl', t.ruleWave); setText('ruleWaveVal', t.ruleWaveVal);
   setText('controlsP', tellFix(t.controls)); setText('howToSum', t.howTo);
-  setText('startBtn', t.start); setText('retryBtn', t.retry);
+  setText('startLbl', t.start); setText('retryLbl', t.retry); fillLegend();
   setText('recHealK', t.recHeal);
   syncDiff();
   if(LOCK) LOCK.relabel();
@@ -433,14 +475,12 @@ function applyLang(lang, skipSave){
   setText('recKillsK', t.recKills); setText('recWaveK', t.recWave); setText('recComboK', t.recCombo); setText('recTimeK', t.recTime);
   setText('bestKillsK', t.recKills); setText('bestWaveK', t.recWave); setText('bestComboK', t.recCombo); setText('bestTimeK', t.recTime);
   var rt = document.getElementById('recTitle'); if(rt && rt.childNodes[0]) rt.childNodes[0].nodeValue = t.recTitle;
-  setText('recSub', t.recSub); setText('recPlayBtn', t.start);
+  setText('recSub', t.recSub); setText('recPlayLbl', t.start);
   if(typeof fillRecords === 'function') fillRecords();
-  if(typeof CHROME !== 'undefined' && CHROME) CHROME.relabel();
+  if(typeof CHROME !== 'undefined' && CHROME){ CHROME.relabel(); glyphTabs(); }
   var mb = document.getElementById('muteBtn'); if(mb) mb.textContent = muted ? t.soundOff : t.soundOn;
   var btns = document.querySelectorAll('.langbtn');
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-lang')===lang);
-  var ht = document.getElementById('hptext');
-  if(ht && typeof S !== 'undefined' && S) ht.textContent = t.hp + ' ' + Math.ceil(S.hp) + ' / ' + S.hpMax;
   if(typeof S !== 'undefined' && S){
     if(S.started && !S.over) syncHud();
     else if(S.over){
@@ -453,11 +493,11 @@ function applyLang(lang, skipSave){
 /* ---------- shared JadeFall roster (slice seed) ---------- */
 /* hp / speed m/s / size m / bite dmg / colour / silhouette key */
 var ROSTER = [
-  { name:'化貓', names:{en:'BAKENEKO', ja:'化け猫', ko:'바케네코'}, yomi:'バケネコ', hp:34,  spd:2.6, size:1.05, bite:6,  col:'#8a6fd8', dark:'#4c3a86', kind:'cat',   w:3, sig:'pounce', ono:'ガブッ', fx:'#b79cff' },
-  { name:'河童', names:{en:'KAPPA', ja:'河童', ko:'캇파'}, yomi:'カッパ',   hp:52,  spd:2.1, size:1.15, bite:8,  col:'#3fae7a', dark:'#1f5c40', kind:'kappa', w:3, sig:'splash', ono:'バシャッ', fx:'#57c8ff' },
-  { name:'鬼',   names:{en:'ONI', ja:'鬼', ko:'오니'}, yomi:'オニ',     hp:96,  spd:1.7, size:1.55, bite:12, col:'#d84f4f', dark:'#7c2727', kind:'oni',   w:2, sig:'slam',   ono:'ドカッ', fx:'#ffb35c' },
-  { name:'天狗', names:{en:'TENGU', ja:'天狗', ko:'텐구'}, yomi:'テング',   hp:64,  spd:3.1, size:1.3,  bite:9,  col:'#e0e4ea', dark:'#79828f', kind:'tengu', w:2, sig:'claw',   ono:'ザシュッ', fx:'#ffffff' },
-  { name:'玉藻前', names:{en:'TAMAMO', ja:'玉藻前', ko:'타마모'}, yomi:'タマモ', hp:150, spd:2.2, size:1.5,  bite:14, col:'#f0c268', dark:'#8a6826', kind:'fox',   w:1, sig:'breath', ono:'ゴオッ', fx:'#ff9a3e' }
+  { name:'化貓', names:{en:'BAKENEKO', ja:'化け猫', ko:'바케네코'}, yomi:'バケネコ', hp:34,  spd:2.6, size:1.05, bite:6,  col:'#8a6fd8', dark:'#4c3a86', kind:'cat', glyph:'neko',   w:3, sig:'pounce', ono:'ガブッ', fx:'#b79cff' },
+  { name:'河童', names:{en:'KAPPA', ja:'河童', ko:'캇파'}, yomi:'カッパ',   hp:52,  spd:2.1, size:1.15, bite:8,  col:'#3fae7a', dark:'#1f5c40', kind:'kappa', glyph:'kappa', w:3, sig:'splash', ono:'バシャッ', fx:'#57c8ff' },
+  { name:'鬼',   names:{en:'ONI', ja:'鬼', ko:'오니'}, yomi:'オニ',     hp:96,  spd:1.7, size:1.55, bite:12, col:'#d84f4f', dark:'#7c2727', kind:'oni', glyph:'oni',   w:2, sig:'slam',   ono:'ドカッ', fx:'#ffb35c' },
+  { name:'天狗', names:{en:'TENGU', ja:'天狗', ko:'텐구'}, yomi:'テング',   hp:64,  spd:3.1, size:1.3,  bite:9,  col:'#e0e4ea', dark:'#79828f', kind:'tengu', glyph:'tengu', w:2, sig:'claw',   ono:'ザシュッ', fx:'#ffffff' },
+  { name:'玉藻前', names:{en:'TAMAMO', ja:'玉藻前', ko:'타마모'}, yomi:'タマモ', hp:150, spd:2.2, size:1.5,  bite:14, col:'#f0c268', dark:'#8a6826', kind:'fox', glyph:'tamamo',   w:1, sig:'breath', ono:'ゴオッ', fx:'#ff9a3e' }
 ];
 function beastName(tp){ if(LANG==='zh') return tp.name; return (tp.names && tp.names[LANG]) || tp.name; }
 function pickType(wave){
@@ -497,6 +537,8 @@ function syncDiff(){
     bs[i].querySelector('.diffName').textContent = t.diffNames[DIFF_ID];
     bs[i].setAttribute('aria-label', t.diffLbl + ': ' + t.diffNames[DIFF_ID] + ' — ' + t.diffNames[nextDiff()] + ' ▸');
   }
+  var d = D(), ns = document.querySelectorAll('.diffnums [data-n]');
+  for(var n=0;n<ns.length;n++){ var key = ns[n].getAttribute('data-n'); ns[n].textContent = key==='tell' ? d.tell + 's' : '×' + d[key]; }
   var ds = document.querySelectorAll('.diffdesc'); for(var k=0;k<ds.length;k++) ds[k].textContent = t.diffNames[DIFF_ID] + ' — ' + t.diffDesc(D());
 }
 
@@ -547,7 +589,7 @@ function nextWave(){
   document.getElementById('waveNum').textContent = S.wave;
   sWave();
 }
-/* the wave table is printed in the HUD pill — no banner pops over the play surface mid-round */
+/* the HUD shows the wave number and the beasts left; the full wave table is announced to screen readers */
 function showBanner(w){
   document.getElementById('bannerSub').textContent = L().bannerSub(w, waveCount(w), waveHp(w).toFixed(2));
 }
@@ -623,7 +665,7 @@ function beastAtkFx(e, ux, uy){
     for(i=0;i<13;i++){ a = Math.atan2(uy,ux) + (Math.random()-.5)*.55; sp = 3+Math.random()*3.4; spawnP({x:mx, y:my, h:.35+Math.random()*.3, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:.5, life:.34+Math.random()*.2, col: i%3? col : '#ffd23e', size:.11, shape:'flame'}); }
   }
 }
-function addPop(e, dmg, crit){ S.pops.push({x:e.x,y:e.y-.6,t:0,txt:(crit? L().crit : '')+dmg, crit:crit}); }
+function addPop(e, dmg, crit){ S.pops.push({x:e.x,y:e.y-.6,t:0,txt:String(dmg), crit:crit}); }
 function addGon(e, txt){ S.gons.push({x:e?e.x:(S.px+Math.cos(S.ang)*2), y:e?e.y:(S.py+Math.sin(S.ang)*2), t:0, txt:txt, rot:(Math.random()-.5)*.5, big: !e}); }
 
 /* ---------- input ---------- */
@@ -731,7 +773,8 @@ function syncHud(){
   document.getElementById('hpbar').style.width = (S.hp/S.hpMax*100)+'%';
   document.getElementById('hpbar').className = S.hp<=30? 'low':'';
   document.getElementById('hpbar').id = 'hpbar';
-  document.getElementById('hptext').textContent = L().hp + ' ' + Math.ceil(S.hp) + ' / ' + S.hpMax;
+  document.getElementById('hpNum').textContent = Math.ceil(S.hp) + ' / ' + S.hpMax;
+  drawGlyph(document.getElementById('hpGlyph'), S.hp<=30? 'hp-low' : 'hp-ok');
   document.getElementById('killNum').textContent = S.kills;
   var aliveN = 0; for(var li=0; li<S.enemies.length; li++) if(!S.enemies[li].dead) aliveN++;
   document.getElementById('leftNum').textContent = S.toSpawn + aliveN;
@@ -845,7 +888,7 @@ function drawBeast(e, pr){
     var bw = Math.max(30, sz*.7); ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(gx-bw/2, top-sz*.24, bw, 5);
     ctx.fillStyle = '#3ecf9a'; ctx.fillRect(gx-bw/2, top-sz*.24, bw*Math.max(0,e.hp/e.hpMax), 5);
     ctx.fillStyle='rgba(238,245,240,.9)'; ctx.font='600 '+Math.max(10,Math.min(13,sz*.11))+'px "IBM Plex Mono",monospace'; ctx.textAlign='center';
-    ctx.fillText(beastName(e.type)+' '+e.hp, gx, top-sz*.3);
+    ctx.fillText(e.hp, gx, top-sz*.3);
   }
 }
 function render(){
@@ -883,7 +926,7 @@ function render(){
   items.forEach(function(it){ drawBeast(it.e, it.pr); });
 
   /* damage pops — number IS the event */
-  S.pops.forEach(function(p){ var pr=project(p.x,p.y); if(pr.behind) return; var y = H*.56 + pr.scale*.5 - pr.scale*1.15 - p.t*34; ctx.font='700 ' + Math.max(14, Math.min(34, pr.scale*.22)) + 'px "IBM Plex Mono",monospace'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(p.txt, pr.sx, y); ctx.fillStyle = p.self? '#ff8a80' : (p.crit? '#ffd23e':'#eafff3'); ctx.fillText(p.txt, pr.sx, y); });
+  S.pops.forEach(function(p){ var pr=project(p.x,p.y); if(pr.behind) return; var y = H*.56 + pr.scale*.5 - pr.scale*1.15 - p.t*34; ctx.font='700 ' + Math.max(14, Math.min(34, pr.scale*.22)) * (p.crit? 1.4 : 1) + 'px "IBM Plex Mono",monospace'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(p.txt, pr.sx, y); ctx.fillStyle = p.self? '#ff8a80' : (p.crit? '#ffd23e':'#eafff3'); ctx.fillText(p.txt, pr.sx, y); });
   /* onomatopoeia — 文字即特效 */
   S.gons.forEach(function(g){ var pr=project(g.x,g.y); if(pr.behind && !g.big) return; var sc = g.big? 1.6 : 1; var size = (g.big? 44 : Math.max(18, Math.min(46, pr.scale*.34))) * (1 + Math.sin(Math.min(1,g.t/.12)*Math.PI)*.25) ; ctx.save(); ctx.translate(g.big? W/2 : pr.sx, g.big? H*.4 : H*.56 + pr.scale*.5 - pr.scale*1.3); ctx.rotate(g.rot); ctx.globalAlpha = g.t>.5? 1-(g.t-.5)/.2 : 1; ctx.font=size*sc*.62+'px "DotGothic16",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#0b100e'; ctx.strokeText(g.txt,0,0); ctx.fillStyle='#ffd23e'; ctx.fillText(g.txt,0,0); ctx.restore(); });
 
@@ -950,7 +993,7 @@ if(window.DawnGameChrome){
       if(key==='records'){ fillRecords(); showScreen('recScreen'); return true; }
       showScreen(S && S.over ? 'overScreen' : 'startScreen'); return true;
     } });
-  resize();
+  glyphTabs(); CHROME.measure(); resize();
   if(window.ResizeObserver){ try{ new ResizeObserver(resize).observe(document.getElementById('stage')); }catch(e){} }
 } else if(window.console){ console.warn('starbreaker: shared Dawn game chrome failed to load — header + footer tabs missing'); }
 /* idle backdrop state so canvas isn't black behind start card */
