@@ -119,6 +119,7 @@
   .howto>summary{list-style:none;cursor:pointer;width:44px;min-height:44px;margin-left:auto;display:grid;place-items:center;color:var(--bronze-hi);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;font-weight:700;}
   .howto>summary::-webkit-details-marker{display:none;}
   .howto>summary .q{width:32px;height:32px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:17px;letter-spacing:0;}
+  .howto>summary .q::before{content:"?";}
   .howto[open]>summary .q{background:var(--bronze-hi);color:var(--ink);}
   .howto>summary:focus-visible{outline:2px solid var(--jade);outline-offset:2px;border-radius:6px;}
   /* the how-to scrolls inside itself so the CTA below never leaves the one-screen card */
@@ -141,6 +142,7 @@
   #overTitle{color:#ffb3ad;}
   .hidden{display:none !important;}
   #muteBtn{pointer-events:auto;cursor:pointer;}
+  #hud #muteBtn{min-height:0;line-height:1;}   /* until ⚙ adopts it, it must not stretch the bar (the stage would jump) */
   /* language switcher */
   .langbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
   .langbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
@@ -233,7 +235,7 @@
           <button class="langbtn" data-lang="ko">한국어</button>
         </div>
         <h1>破軍<span class="sr"> STARBREAKER</span></h1>
-        <details class="howto" id="howTo"><summary><span class="q" aria-hidden="true">?</span><span class="sr" id="howToSum">玩法說明</span></summary><div class="howtoBody">
+        <details class="howto" id="howTo"><summary><span class="q" aria-hidden="true"></span><span class="sr" id="howToSum">玩法說明</span></summary><div class="howtoBody">
         <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
         <div class="rules">
           <span class="pill jade"><span id="dmgLbl">一撃</span> <b id="dmgPill">34</b></span>
