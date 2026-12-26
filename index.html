@@ -80,19 +80,29 @@
   #hurt{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,40,30,.45));opacity:0;transition:opacity .35s;}
   /* GAME FOCUS LOCK toggle (shared Dawn lib) sits at the end of the top HUD row */
   #hud .dawn-lock-toggle{pointer-events:auto;--dfl-on:var(--jade);--dfl-on-ink:#06110c;}
-  /* 難度 picker — each tier its own hue + fill when chosen */
+  /* BUTTONS — the one button source (T36, conv-676): every game button wears .btn, and only .btn rules here paint one.
+     A class or id of its own (.cta, .diffbtn, .langbtn, #atkBtn, #dashBtn) sets size and place only. Pinned by tests/buttons.mjs. */
+  .btn{border:1.5px solid #35524a;border-radius:10px;background:rgba(10,16,13,.6);color:var(--muted);font-family:"DotGothic16",sans-serif;cursor:pointer;}
+  .btn-primary{border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;}
+  .btn-primary:active{transform:scale(.98);}
+  .btn-strike{border:2px solid var(--bronze-hi);border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a431a,#2a1f0c 75%);color:#ffe9b0;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  .btn-strike:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
+  .btn-dash{border-radius:999px;background:rgba(16,24,20,.7);color:#c9f5e3;}
+  .btn-lang{border-width:1px;border-radius:999px;font-family:"IBM Plex Mono",monospace;}
+  .btn-lang.on{border-color:var(--bronze-hi);color:#ffe9b0;background:rgba(90,67,26,.45);}
+  /* difficulty: each tier its own hue + fill when chosen */
+  .btn[data-diff=normal]{background:rgba(29,122,92,.35);color:#eafff3;border-color:var(--jade);}
+  .btn[data-diff=hard]{background:#5a431a;color:#ffe9b0;border-color:var(--bronze-hi);border-style:double;border-width:3px;}
+  .btn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
+  /* 難度 picker */
   .diffbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;}
   .diffbar .diffbtn{flex:1;}
   .diffbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
-  .diffbtn{min-height:44px;min-width:64px;padding:6px 14px;border-radius:10px;border:1.5px solid #35524a;background:rgba(10,16,13,.6);color:var(--muted);
-    font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;letter-spacing:.04em;}
+  .diffbtn{min-height:44px;min-width:64px;padding:6px 14px;font-size:17px;letter-spacing:.04em;}
   .diffbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
   .diffbtn .g{width:22px;height:22px;} .diffbtn .pip{opacity:.28;}
   .diffbtn[data-diff=normal] .pip:nth-of-type(-n+1),.diffbtn[data-diff=hard] .pip:nth-of-type(-n+2),.diffbtn[data-diff=hell] .pip{opacity:1;}
   .diffbtn .next{width:12px;height:12px;margin-left:4px;opacity:.7;}
-  .diffbtn[data-diff=normal]{background:rgba(29,122,92,.35);color:#eafff3;border-color:var(--jade);}
-  .diffbtn[data-diff=hard]{background:#5a431a;color:#ffe9b0;border-color:var(--bronze-hi);border-style:double;border-width:3px;}
-  .diffbtn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
   /* what the tier does, as glyph + number; the sentence is in the ? panel */
   .diffnums{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 18px;margin-top:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
   .diffnums span{display:inline-flex;align-items:center;gap:6px;} .diffnums .g{color:var(--jade);}
@@ -101,12 +111,9 @@
   #stick{width:118px;height:118px;border-radius:50%;border:2px solid rgba(62,207,154,.5);position:relative;pointer-events:auto;flex:none;}   /* a ring, not a disc: the field shows through */
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(62,207,154,.28);border:1.5px solid var(--jade);transform:translate(-50%,-50%);}
   #btns{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto;}
-  #atkBtn{width:96px;height:96px;border-radius:50%;border:2px solid var(--bronze-hi);background:radial-gradient(circle at 35% 30%,#5a431a,#2a1f0c 75%);color:#ffe9b0;
-    display:grid;place-items:center;
-    font-family:"DotGothic16",sans-serif;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  #atkBtn{width:96px;height:96px;display:grid;place-items:center;font-size:22px;line-height:1;}
   #atkBtn .g{width:50px;height:50px;}
-  #atkBtn:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
-  #dashBtn{display:grid;place-items:center;width:64px;height:44px;border-radius:999px;border:1.5px solid #35524a;background:rgba(16,24,20,.7);color:#c9f5e3;font-family:"DotGothic16",sans-serif;font-size:17px;cursor:pointer;}
+  #dashBtn{display:grid;place-items:center;width:64px;height:44px;font-size:17px;}
   #dashBtn .g{width:26px;height:26px;}
   @media (pointer:coarse){ #hint{display:none;} }
   /* overlays */
@@ -130,10 +137,8 @@
   .legend{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:13px;color:var(--text);}
   .legend li{display:flex;align-items:center;gap:7px;min-width:0;} .legend .g{color:var(--bronze-hi);}
   .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
-  .cta{margin-top:18px;width:100%;border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;border-radius:10px;
-    font-family:"DotGothic16",sans-serif;font-size:24px;padding:12px;cursor:pointer;letter-spacing:.08em;display:grid;place-items:center;}
+  .cta{margin-top:18px;width:100%;font-size:24px;padding:12px;letter-spacing:.08em;display:grid;place-items:center;}
   .cta .g{width:34px;height:34px;}
-  .cta:active{transform:scale(.98);}
   .recgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
   .rec{background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 12px;}
   .rec .k{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);letter-spacing:.14em;}
@@ -147,9 +152,7 @@
   /* language switcher */
   .langbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
   .langbar .lk{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-right:2px;}
-  .langbtn{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #35524a;background:rgba(10,16,13,.6);color:var(--muted);
-    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.02em;}
-  .langbtn.on{border-color:var(--bronze-hi);color:#ffe9b0;background:rgba(90,67,26,.45);}
+  .langbtn{min-height:36px;padding:5px 12px;font-size:13px;font-weight:700;letter-spacing:.02em;}
   /* ---------- 全動畫化：標題 / 轉場 / 獎勵儀式 ---------- */
   @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96);}to{opacity:1;transform:none;}}
   .screen:not(.hidden) .card{animation:cardIn .45s cubic-bezier(.2,1.2,.3,1) both;}
@@ -220,8 +223,8 @@
     <div id="touch">
       <div id="stick"><div id="stickKnob"></div><span class="sr" id="stickLabel">移動</span></div>
       <div id="btns">
-        <button id="dashBtn"><i class="g" data-g="dash"></i><span class="w" id="dashLbl">疾走</span></button>
-        <button id="atkBtn"><i class="g" data-g="act-fight"></i><span class="w">破 <span id="atkSub">SWEEP</span></span></button>
+        <button class="btn btn-dash" id="dashBtn"><i class="g" data-g="dash"></i><span class="w" id="dashLbl">疾走</span></button>
+        <button class="btn btn-strike" id="atkBtn"><i class="g" data-g="act-fight"></i><span class="w">破 <span id="atkSub">SWEEP</span></span></button>
       </div>
     </div>
 
@@ -230,10 +233,10 @@
       <div class="card">
         <div class="langbar" role="group" aria-label="Language">
           <span class="lk">LANGUAGE</span>
-          <button class="langbtn" data-lang="zh">繁體中文</button>
-          <button class="langbtn" data-lang="en">English</button>
-          <button class="langbtn" data-lang="ja">日本語</button>
-          <button class="langbtn" data-lang="ko">한국어</button>
+          <button class="btn btn-lang langbtn" data-lang="zh">繁體中文</button>
+          <button class="btn btn-lang langbtn" data-lang="en">English</button>
+          <button class="btn btn-lang langbtn" data-lang="ja">日本語</button>
+          <button class="btn btn-lang langbtn" data-lang="ko">한국어</button>
         </div>
         <h1>破軍<span class="sr"> STARBREAKER</span></h1>
         <details class="howto" id="howTo"><summary><span class="q" aria-hidden="true"></span><span class="sr" id="howToSum">玩法說明</span></summary><div class="howtoBody">
@@ -251,10 +254,10 @@
         <p class="diffdesc"></p>
         <ul class="legend" id="legend"></ul>
         </div></details>
-        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
+        <div class="diffbar"><button class="btn diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
         <div class="diffnums" aria-hidden="true"><span><i class="g" data-g="hp-ok"></i><b data-n="hp"></b></span><span><i class="g" data-g="act-fight"></i><b data-n="atk"></b></span><span><i class="g" data-g="speed"></i><b data-n="spd"></b></span><span><i class="g" data-g="tstop"></i><b data-n="tell"></b></span><span><i class="g" data-g="beast"></i><b data-n="count"></b></span><span><i class="g" data-g="pouch"></i><b data-n="heal"></b></span></div>
         <p class="diffdesc sr"></p>
-        <button class="cta" id="startBtn"><i class="g" data-g="play"></i><span class="w" id="startLbl">出陣 — 第一波</span></button>
+        <button class="btn btn-primary cta" id="startBtn"><i class="g" data-g="play"></i><span class="w" id="startLbl">出陣 — 第一波</span></button>
       </div>
     </div>
 
@@ -263,10 +266,10 @@
       <div class="card">
         <div class="langbar" role="group" aria-label="Language">
           <span class="lk">LANGUAGE</span>
-          <button class="langbtn" data-lang="zh">繁體中文</button>
-          <button class="langbtn" data-lang="en">English</button>
-          <button class="langbtn" data-lang="ja">日本語</button>
-          <button class="langbtn" data-lang="ko">한국어</button>
+          <button class="btn btn-lang langbtn" data-lang="zh">繁體中文</button>
+          <button class="btn btn-lang langbtn" data-lang="en">English</button>
+          <button class="btn btn-lang langbtn" data-lang="ja">日本語</button>
+          <button class="btn btn-lang langbtn" data-lang="ko">한국어</button>
         </div>
         <h1 id="overTitle">力盡<span class="en" id="overSub">STAR DOWN — 本局討伐記錄</span></h1>
         <div class="recgrid">
@@ -277,10 +280,10 @@
           <div class="rec" style="grid-column:1/-1"><div class="k"><i class="g" data-g="pouch"></i><span id="recHealK">過波回命 HEALED</span></div><div class="v" id="rHeal">+0</div></div>
         </div>
         <p id="overLine">獸潮退去，星墜於野。</p>
-        <div class="diffbar"><button class="diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
+        <div class="diffbar"><button class="btn diffbtn" data-diff="normal" type="button"><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><i class="g pip" data-g="beast"></i><span class="w"><span class="diffLbl">難度</span> <b class="diffName">尋常</b></span><i class="g next" data-g="play"></i></button></div>
         <div class="diffnums" aria-hidden="true"><span><i class="g" data-g="hp-ok"></i><b data-n="hp"></b></span><span><i class="g" data-g="act-fight"></i><b data-n="atk"></b></span><span><i class="g" data-g="speed"></i><b data-n="spd"></b></span><span><i class="g" data-g="tstop"></i><b data-n="tell"></b></span><span><i class="g" data-g="beast"></i><b data-n="count"></b></span><span><i class="g" data-g="pouch"></i><b data-n="heal"></b></span></div>
         <p class="diffdesc sr"></p>
-        <button class="cta" id="retryBtn"><i class="g" data-g="play"></i><span class="w" id="retryLbl">再戰 — 重返第一波</span></button>
+        <button class="btn btn-primary cta" id="retryBtn"><i class="g" data-g="play"></i><span class="w" id="retryLbl">再戰 — 重返第一波</span></button>
       </div>
     </div>
 
@@ -295,7 +298,7 @@
           <div class="rec"><div class="k"><i class="g" data-g="tstop"></i><span id="bestTimeK">生存時間 SURVIVED</span></div><div class="v" id="bTime">—</div></div>
         </div>
         <p id="recLine">未有戰績 — 出陣一局即入冊。</p>
-        <button class="cta" id="recPlayBtn"><i class="g" data-g="play"></i><span class="w" id="recPlayLbl">出陣 — 第一波</span></button>
+        <button class="btn btn-primary cta" id="recPlayBtn"><i class="g" data-g="play"></i><span class="w" id="recPlayLbl">出陣 — 第一波</span></button>
       </div>
     </div>
   </div>
