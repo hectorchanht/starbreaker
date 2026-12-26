@@ -182,7 +182,17 @@
     .langbar{margin-bottom:8px;}
     .diffbar{margin-top:8px;} .diffbtn{min-height:44px;font-size:15px;padding:4px 10px;}
     .rec .v{font-size:21px;}
+    /* the result card has the most rows: tighten them so the retry button stays on the card (the tier numbers are on the start card) */
+    #overScreen .card h1 .en{font-size:12px;letter-spacing:.1em;margin-top:4px;}
+    #overScreen .recgrid{gap:6px;margin-top:8px;}
+    #overScreen .rec{padding:5px 10px;}
+    #overScreen .rec .k{letter-spacing:0;line-height:1.25;}
+    #overScreen .rec .v{font-size:19px;line-height:1.2;}
+    #overScreen .rec:last-child{display:flex;align-items:center;justify-content:space-between;}
+    #overScreen .rec:last-child .v{margin-top:0;}
+    #overScreen .diffnums{display:none;}
   }
+  @container (max-height:440px){ #overLine, #overSub{display:none !important;} }
 </style>
 <meta name="description" content="玉降系列無雙草刈動作遊戲 — 一人成軍，破陣殺敵。免費即玩｜繁中・English・日本語・한국어" />
 <meta property="og:title" content="JadeFall 系列 — 破軍 STARBREAKER" />

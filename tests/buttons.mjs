@@ -1,6 +1,7 @@
 // starbreaker — VISIBLE AFFORDANCE pins (T36, conv-676, 2026-12-26): buttons look clickable and come from one source.
 // Fails if broken, at 320x640 touch:
 //   (a) every game button wears .btn, and only .btn rules in index.html paint it (fill, border, shadow)
+//   (c) after a defeat the retry button is on the card and takes the tap at 320x568 and 320x640, four languages (so are start and records)
 //   (b) on every screen that has them, each button shows a visible fill or border against what is behind it
 // The sound pill (#muteBtn) and buttons built by the shared libs or the redeem box have their own rule sets.
 // Usage: node tests/buttons.mjs [--file other.html | --url https://starbreaker.dawnstudio.app/] [--shots dir]
@@ -30,7 +31,8 @@ const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`);
 const shots = opt("--shots"); if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
+const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); // one context: the shared libs load once
+const page = await ctx.newPage();
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
 await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(900);
@@ -93,6 +95,29 @@ await seen("over", "#retryBtn, #overScreen .diffbtn", 2);
 await page.evaluate(() => { for (const s of document.querySelectorAll(".screen")) s.classList.toggle("hidden", s.id !== "recScreen"); });
 await page.waitForTimeout(600);
 await seen("records", "#recPlayBtn", 1);
+// (c) the main button of each card is really on the card and takes the tap, on short phones, in every language
+for (const lang of ["zh", "en", "ja", "ko"]) for (const height of [568, 640]) {
+  const p = await ctx.newPage(); await p.setViewportSize({ width: 320, height });
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+  await p.addInitScript((l) => localStorage.setItem("starbreaker-lang", l), lang);
+  await p.goto(url, { waitUntil: "load" }); await p.waitForTimeout(600);
+  const hit = (id) => p.evaluate((id) => {
+    const b = document.getElementById(id), r = b.getBoundingClientRect(), k = b.closest(".card").getBoundingClientRect();
+    return r.height >= 44 && r.top >= k.top && r.bottom <= k.bottom && [r.top + 3, r.bottom - 3].every((y) => { const e = document.elementFromPoint(r.x + r.width / 2, y); return !!e && b.contains(e); });
+  }, id);
+  const start = await hit("startBtn");
+  await p.locator("#startBtn").click(); await p.waitForTimeout(150);
+  // a real defeat with long numbers, so the closing line is at its longest
+  await p.evaluate(() => { S.wave = 12; S.kills = 9999; S.bestCombo = 9999; S.healTotal = 999; S.hp = 0; gameOver(); });
+  await p.waitForFunction(() => !document.getElementById("overScreen").classList.contains("hidden")); await p.waitForTimeout(1000);
+  const over = await hit("retryBtn");
+  const wide = await p.evaluate(() => { const k = document.querySelector("#overScreen .card"), r = k.getBoundingClientRect(); return [...k.querySelectorAll(".rec, .rec *")].filter((e) => e.getBoundingClientRect().right > r.right - 10).length; });
+  if (shots) await p.screenshot({ path: path.join(shots, `defeat-${lang}-${height}.png`) });
+  await p.evaluate(() => { for (const s of document.querySelectorAll(".screen")) s.classList.toggle("hidden", s.id !== "recScreen"); }); await p.waitForTimeout(600);
+  const rec = await hit("recPlayBtn");
+  check(start && over && rec && wide === 0, `(c) [${lang}] 320x${height}: start, retry and records buttons on the card and tappable (${JSON.stringify({ start, over, rec, cellsCutOff: wide })})`);
+  await p.close();
+}
 check(errors.length === 0, `no page error (${JSON.stringify(errors)})`);
 
 await browser.close(); if (server) server.close();
