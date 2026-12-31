@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
+<script>try{var t=localStorage.getItem("dawn-theme");if(["dark","light"].indexOf(t)<0){t="dark";}var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=({"dark":"dark","light":"light"}[t]||"light");var m=document.querySelector('meta[name="theme-color"]');if(m){var col=({"dark":"#0b100e","light":"#f9f4e8"}[t]||{"dark":"#0b100e","light":"#f9f4e8"}["dark"]);if(col)m.setAttribute("content",col);}var fav=({}[t]);if(fav){var l=document.querySelector('link[rel="icon"]');if(l)l.href=fav;}}catch(e){}</script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -17,7 +18,22 @@
     --jade:#3ecf9a; --jade-dim:#1d7a5c; --bronze:#c9963c; --bronze-hi:#f0c268;
     --ink:#0b100e; --panel:#131a17; --panel2:#1a2420; --text:#eef5f0; --muted:#9db8ab;
     --danger:#ff5a4e; --crit:#ffd23e;
+    --edge:#35524a; --well:#0f1613; --plain:rgba(10,16,13,.6); --pill:rgba(10,16,13,.82);
+    --jade-ink:#c9f5e3; --gold-ink:#ffe9b0; --red-ink:#ffc9c4; --over:#ffb3ad; --on:rgba(90,67,26,.45); --tier:rgba(29,122,92,.35); --tier-ink:#eafff3;
   }
+  /* light theme: the cards and the ⚙ sheet. The field, the HUD and the thumb controls are painted dark in both themes */
+  :root[data-theme="light"] :is(.card,.dgs-sheet){
+    --jade:#0d6b49; --jade-dim:#7fae98; --bronze-hi:#7a5410;
+    --ink:#fdfaf3; --panel:#f9f4e8; --panel2:#efe8d6; --text:#1b2620; --muted:#4f6056;
+    --danger:#b3261e; --crit:#7d5200;
+    --edge:#8a9a8d; --rec-edge:#cdc3a8; --well:#efe8d6; --plain:#efe8d6; --pill:#efe8d6;
+    --jade-ink:#17493a; --gold-ink:#5e4208; --red-ink:#7a221b; --over:#9c2f18; --on:#f3dfae; --tier:#cfe6d8; --tier-ink:#0c3d2b;
+    color:var(--text);
+  }
+  :root[data-theme="light"] .dgs-sheet{background:var(--panel);border-top-color:var(--edge);}
+  :root[data-theme="light"] .dgs-close{border-color:var(--edge);}
+  #themeBtn{width:64px;display:inline-grid;place-items:center;}
+  :root[data-theme="light"] #themeBtn .moon,:root:not([data-theme="light"]) #themeBtn .sun{display:none;}
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);
     font-family:"IBM Plex Mono",ui-monospace,monospace; touch-action:none; overscroll-behavior:none;}
@@ -27,12 +43,12 @@
   #hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;
     display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:5;}
   .hudrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(10,16,13,.82);border:1px solid #35524a;
+  .pill{display:inline-flex;align-items:center;gap:5px;background:var(--pill);border:1px solid var(--edge);
     border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap;}
   .pill b{font-size:15px;}
-  .pill.jade{border-color:var(--jade-dim);color:#c9f5e3;} .pill.jade b{color:var(--jade);}
-  .pill.gold{border-color:#7a5c1e;color:#ffe9b0;} .pill.gold b{color:var(--bronze-hi);}
-  .pill.red{border-color:#7a2b24;color:#ffc9c4;} .pill.red b{color:var(--danger);}
+  .pill.jade{border-color:var(--jade-dim);color:var(--jade-ink);} .pill.jade b{color:var(--jade);}
+  .pill.gold{border-color:#7a5c1e;color:var(--gold-ink);} .pill.gold b{color:var(--bronze-hi);}
+  .pill.red{border-color:#7a2b24;color:var(--red-ink);} .pill.red b{color:var(--danger);}
   .pill.dim{color:var(--muted);font-weight:500;}
   /* ICON LAW (conv-1771): a play surface shows glyph + number. The words stay in the DOM for screen readers and are
      spelled out behind the ? on the start card. Glyphs come from the shared Dawn Glyph Lib; if it fails to load,
@@ -82,16 +98,16 @@
   #hud .dawn-lock-toggle{pointer-events:auto;--dfl-on:var(--jade);--dfl-on-ink:#06110c;}
   /* BUTTONS — the one button source (T36, conv-676): every game button wears .btn, and only .btn rules here paint one.
      A class or id of its own (.cta, .diffbtn, .langbtn, #atkBtn, #dashBtn) sets size and place only. Pinned by tests/buttons.mjs. */
-  .btn{border:1.5px solid #35524a;border-radius:10px;background:rgba(10,16,13,.6);color:var(--muted);font-family:"DotGothic16",sans-serif;cursor:pointer;}
+  .btn{border:1.5px solid var(--edge);border-radius:10px;background:var(--plain);color:var(--muted);font-family:"DotGothic16",sans-serif;cursor:pointer;}
   .btn-primary{border:2px solid var(--bronze-hi);background:linear-gradient(180deg,#6b4f1c,#3a2c10);color:#ffe9b0;}
   .btn-primary:active{transform:scale(.98);}
   .btn-strike{border:2px solid var(--bronze-hi);border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a431a,#2a1f0c 75%);color:#ffe9b0;box-shadow:0 4px 18px rgba(0,0,0,.5);}
   .btn-strike:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#8a6826,#3a2c10 75%);}
   .btn-dash{border-radius:999px;background:rgba(16,24,20,.7);color:#c9f5e3;}
   .btn-lang{border-width:1px;border-radius:999px;font-family:"IBM Plex Mono",monospace;}
-  .btn-lang.on{border-color:var(--bronze-hi);color:#ffe9b0;background:rgba(90,67,26,.45);}
+  .btn-lang.on{border-color:var(--bronze-hi);color:var(--gold-ink);background:var(--on);}
   /* difficulty: each tier its own hue + fill when chosen */
-  .btn[data-diff=normal]{background:rgba(29,122,92,.35);color:#eafff3;border-color:var(--jade);}
+  .btn[data-diff=normal]{background:var(--tier);color:var(--tier-ink);border-color:var(--jade);}
   .btn[data-diff=hard]{background:#5a431a;color:#ffe9b0;border-color:var(--bronze-hi);border-style:double;border-width:3px;}
   .btn[data-diff=hell]{background:#6e1f19;color:#ffd9d5;border-color:var(--danger);border-width:2px;box-shadow:0 0 12px rgba(255,90,78,.45);}
   /* 難度 picker */
@@ -118,7 +134,7 @@
   @media (pointer:coarse){ #hint{display:none;} }
   /* overlays */
   .screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,7,.78);backdrop-filter:blur(3px);}
-  .card{background:var(--panel);border:1.5px solid #35524a;border-radius:14px;max-width:520px;width:100%;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);}
+  .card{background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;max-width:520px;width:100%;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);}
   .card h1{font-family:"DotGothic16",sans-serif;font-size:clamp(34px,7vw,46px);margin:0;line-height:1.05;letter-spacing:.03em;}
   .card h1 .en{display:block;font-size:15px;letter-spacing:.34em;color:var(--bronze-hi);margin-top:6px;font-family:"IBM Plex Mono",monospace;font-weight:700;}
   .card p{color:var(--muted);font-size:14px;line-height:1.65;margin:12px 0 0;}
@@ -140,12 +156,12 @@
   .cta{margin-top:18px;width:100%;font-size:24px;padding:12px;letter-spacing:.08em;display:grid;place-items:center;}
   .cta .g{width:34px;height:34px;}
   .recgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
-  .rec{background:var(--panel2);border:1px solid #2c443b;border-radius:10px;padding:10px 12px;}
+  .rec{background:var(--panel2);border:1px solid var(--rec-edge,#2c443b);border-radius:10px;padding:10px 12px;}
   .rec .k{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);letter-spacing:.14em;}
   .rec .k .g{width:15px;height:15px;color:var(--bronze-hi);}
   .rec .v{font-size:26px;font-weight:700;margin-top:2px;}
   .rec .v small{font-size:13px;color:var(--muted);font-weight:500;}
-  #overTitle{color:#ffb3ad;}
+  #overTitle{color:var(--over);}
   .hidden{display:none !important;}
   #muteBtn{pointer-events:auto;cursor:pointer;}
   #hud #muteBtn{min-height:0;line-height:1;}   /* until ⚙ adopts it, it must not stretch the bar (the stage would jump) */
@@ -248,9 +264,10 @@
           <button class="btn btn-lang langbtn" data-lang="ja">日本語</button>
           <button class="btn btn-lang langbtn" data-lang="ko">한국어</button>
         </div>
+        <button type="button" id="themeBtn" class="btn btn-lang" role="switch" aria-checked="false" aria-label="淺色主題 · Light theme"><svg class="moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
         <h1>破軍<span class="sr"> STARBREAKER</span></h1>
         <details class="howto" id="howTo"><summary><span class="q" aria-hidden="true"></span><span class="sr" id="howToSum">玩法說明</span></summary><div class="howtoBody">
-        <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
+        <p id="introP">第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:var(--crit)">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。</p>
         <div class="rules">
           <span class="pill jade"><span id="dmgLbl">一撃</span> <b id="dmgPill">34</b></span>
           <span class="pill"><span id="rangeLbl">範圍</span> <b>3.4m</b></span>
@@ -358,7 +375,7 @@ var I18N = {
     soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範圍', arc:'弧',
     move:'移動', dash:'疾走', atkSub:'SWEEP',
     hint:'WASD 移動 · 滑鼠拖曳 / ←→ 轉向 · 點擊 / 空格 破（廣掃）· Shift 疾走',
-    intro:'第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:#ffd23e">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。',
+    intro:'第一視角無雙割草。獸潮由四方湧入，你只有一把大薙刀同一個字 —— <b style="color:var(--crit)">破</b>。廣掃一出，弧內眾獸同碎；連撃愈高，傷害愈烈。企穩、轉身、破。',
     ruleCombo:'連撃加成', ruleComboVal:'每10連 +2', ruleBite:'獸咬', ruleBiteVal:'先亮牙 0.5s 先落口', ruleWave:'波次', ruleWaveVal:'愈深愈密',
     controls:'操作：左搖桿 / WASD 移動 · 拖曳畫面右半轉向 · 破掣 / 點擊 / 空格攻擊。獸亮牙嗰 0.5 秒行開，就咬你唔到 —— 命中判定睇距離，印幾多扣幾多。',
     howTo:'玩法說明',
@@ -379,7 +396,7 @@ var I18N = {
     soundOn:'SOUND ON', soundOff:'SOUND OFF', weapon:'WEAPON · GREAT NAGINATA', dmg:'DMG', range:'RANGE', arc:'ARC',
     move:'MOVE', dash:'DASH', atkSub:'SWEEP',
     hint:'WASD move · drag mouse / ←→ turn · click / Space BREAK (wide sweep) · Shift dash',
-    intro:'First-person musou mowing. The beast tide pours in from every side; you hold one great naginata and one word — <b style="color:#ffd23e">破 (BREAK)</b>. One wide sweep shatters everything inside the arc; the higher your combo, the harder you hit. Stand firm, turn, break.',
+    intro:'First-person musou mowing. The beast tide pours in from every side; you hold one great naginata and one word — <b style="color:var(--crit)">破 (BREAK)</b>. One wide sweep shatters everything inside the arc; the higher your combo, the harder you hit. Stand firm, turn, break.',
     ruleCombo:'COMBO BONUS', ruleComboVal:'+2 per 10 combo', ruleBite:'BITE', ruleBiteVal:'fangs flash 0.5s first', ruleWave:'WAVES', ruleWaveVal:'deeper = denser',
     controls:'Controls: left stick / WASD to move · drag the right half of the screen to turn · BREAK button / click / Space to attack. Step away during the 0.5s fang flash and the bite misses — hits are judged by distance, and the printed number is exactly what is dealt.',
     howTo:'How to play',
@@ -400,7 +417,7 @@ var I18N = {
     soundOn:'音 ON', soundOff:'音 OFF', weapon:'武器 破軍大薙刀', dmg:'一撃', range:'範囲', arc:'弧',
     move:'移動', dash:'疾走', atkSub:'スイープ',
     hint:'WASD 移動 · マウスドラッグ / ←→ 旋回 · クリック / スペース 破（広掃）· Shift 疾走',
-    intro:'一人称無双の草刈り。獣の潮は四方から押し寄せ、あなたの手には大薙刀と一文字 —— <b style="color:#ffd23e">破</b>。広掃一閃、弧の中の獣はすべて砕ける。連撃が伸びるほど威力も増す。構えて、振り向いて、破れ。',
+    intro:'一人称無双の草刈り。獣の潮は四方から押し寄せ、あなたの手には大薙刀と一文字 —— <b style="color:var(--crit)">破</b>。広掃一閃、弧の中の獣はすべて砕ける。連撃が伸びるほど威力も増す。構えて、振り向いて、破れ。',
     ruleCombo:'連撃ボーナス', ruleComboVal:'10連ごとに +2', ruleBite:'牙咬み', ruleBiteVal:'牙が光る 0.5s が先', ruleWave:'ウェーブ', ruleWaveVal:'深いほど密',
     controls:'操作：左スティック / WASD で移動 · 画面右半分をドラッグで旋回 · 破ボタン / クリック / スペースで攻撃。牙が光る 0.5 秒の間に離れれば噛まれない —— 当たり判定は距離、表示された数字がそのままダメージ。',
     howTo:'遊び方',
@@ -421,7 +438,7 @@ var I18N = {
     soundOn:'소리 ON', soundOff:'소리 OFF', weapon:'무기 파군 대나기나타', dmg:'일격', range:'범위', arc:'호',
     move:'이동', dash:'질주', atkSub:'휩쓸기',
     hint:'WASD 이동 · 마우스 드래그 / ←→ 회전 · 클릭 / 스페이스 파(넓은 휩쓸기) · Shift 질주',
-    intro:'1인칭 무쌍 베기. 짐승의 물결이 사방에서 밀려오고, 당신 손에는 대나기나타 하나와 한 글자 — <b style="color:#ffd23e">파(破)</b>뿐. 넓게 한 번 휩쓸면 호 안의 짐승은 모두 부서진다. 연격이 오를수록 위력도 오른다. 버티고, 돌아서고, 깨뜨려라.',
+    intro:'1인칭 무쌍 베기. 짐승의 물결이 사방에서 밀려오고, 당신 손에는 대나기나타 하나와 한 글자 — <b style="color:var(--crit)">파(破)</b>뿐. 넓게 한 번 휩쓸면 호 안의 짐승은 모두 부서진다. 연격이 오를수록 위력도 오른다. 버티고, 돌아서고, 깨뜨려라.',
     ruleCombo:'연격 보너스', ruleComboVal:'10연격마다 +2', ruleBite:'물기', ruleBiteVal:'이빨이 0.5초 먼저 빛난다', ruleWave:'웨이브', ruleWaveVal:'깊을수록 빽빽',
     controls:'조작: 왼쪽 스틱 / WASD 이동 · 화면 오른쪽 절반 드래그로 회전 · 파 버튼 / 클릭 / 스페이스로 공격. 이빨이 빛나는 0.5초 사이에 벗어나면 물리지 않는다 — 판정은 거리 기준, 표시된 숫자가 그대로 들어간다.',
     howTo:'플레이 방법',
@@ -1027,6 +1044,11 @@ requestAnimationFrame(loop);
 .dawn-redeem .dr-msg{flex:1 1 100%;min-width:0;word-break:break-word;opacity:.95}
 .dawn-redeem .dr-msg.ok{color:#9fe08a}.dawn-redeem .dr-msg.bad{color:#ff9d8a}
 .dawn-redeem .dr-state{opacity:.85;white-space:nowrap}
+/* light theme: the redeem box sits in a light panel */
+:root[data-theme="light"] .dawn-redeem{border-color:var(--edge);background:transparent}
+:root[data-theme="light"] .dawn-redeem input{border-color:var(--edge);background:var(--well)}
+:root[data-theme="light"] .dawn-redeem button{border-color:var(--edge);background:var(--well)}
+:root[data-theme="light"] .dawn-redeem .dr-msg.ok{color:#2c6b1c}:root[data-theme="light"] .dawn-redeem .dr-msg.bad{color:#9c2f18}
 </style>
 <script>
 (function(){
@@ -1089,7 +1111,17 @@ setTimeout(mount,600);setTimeout(mount,1800);
 
 <!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
 <script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
-<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"starbreaker-lang","reserve":["#hud > .hudrow:first-child"],"sections":[{"key":"lang","sel":".langbar"},{"key":"sound","sel":"#muteBtn"}]});</script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"starbreaker-lang","reserve":["#hud > .hudrow:first-child"],"sections":[{"key":"lang","sel":".langbar"},{"key":"sound","sel":"#muteBtn"},{"key":"theme","sel":"#themeBtn","label":{"zh":"外觀","en":"Appearance","ja":"外観","ko":"화면 테마"}}]});</script>
 <!-- /DAWN GAME SETTINGS -->
+<!-- LIGHT / DARK: the shared @dawn-studio/theme, loaded by URL only. Dark opens first, a saved choice wins (first script in <head>).
+     The painted scene, the HUD and the play controls are dark in both themes; menus, settings and text panels follow the theme. -->
+<script type="module">
+import { applyTheme, nextTheme, parseTheme, readTheme } from "https://dawnstudio.app/lib/dawn-theme/v1/dawn-theme.js";
+const THEME = { colors: { dark: "#0b100e", light: "#f9f4e8" } }, btn = document.getElementById("themeBtn");
+const show = () => btn.setAttribute("aria-checked", String(readTheme(THEME) === "light"));
+btn.addEventListener("click", () => { applyTheme(nextTheme(readTheme(THEME)), THEME); show(); });
+addEventListener("storage", (e) => { if (e.key === "dawn-theme") { applyTheme(parseTheme(e.newValue), THEME); show(); } }); // another tab
+show();
+</script>
 </body>
 </html>
