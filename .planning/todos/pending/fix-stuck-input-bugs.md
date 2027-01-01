@@ -11,7 +11,7 @@ repo: hectorchanht/starbreaker
 Five KNOWN-BUG checks share one cause: input state is cleared only by the matching end event on the same element.
 `touchcancel` leaves the stick walking, the turn finger claimed (turning is dead afterwards) and 疾走 held; a mouse released
 off the 疾走 button leaves it held; `blur` leaves keys held. Handlers: `index.html:688-713`.
-Checks: `tests/gameplay.mjs:265`, `tests/coverage-paths-4.mjs:260`.
+Checks: `tests/gameplay.mjs:223`, `tests/coverage-paths-4.mjs:222-225`.
 
 ## Done when
 - One release function runs on `touchcancel`, window `blur` and window `mouseup`.

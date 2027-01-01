@@ -13,6 +13,8 @@ repo: hectorchanht/starbreaker
 (`tests/screen-first.mjs:70`) and once with a `page.goto` timeout (`:75`). It passed with `DGS_LIB` set to a local copy.
 Do this together with `share-test-harness`.
 
+Done 2027-01-01: `download()` in `tests/helpers/harness.mjs`, 4 tries, one download per suite.
+
 ## Done when
 - The harness downloads each shared lib once, with retries, and serves that copy to every browser suite.
 - The MD5 pins still check the downloaded copy, so a changed lib still fails.

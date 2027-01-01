@@ -61,18 +61,23 @@ const answer = async (route) => {
   try { await route.fulfill(await download(q.url(), { "user-agent": q.headers()["user-agent"] })); }
   catch (e) { console.log(`WARN  ${e.message}`); await route.abort().catch(() => {}); }
 };
-/** Gives a browser context the real shared libs and fonts through download(). */
-export const steady = (ctx) => ctx.route(OUTSIDE, answer);
+/** Gives a browser context the real shared libs and fonts through download(), and keeps test visits to the live site out of its analytics. */
+export const steady = async (ctx) => { await ctx.route(OUTSIDE, answer); await ctx.route(/^https:\/\/[^/]*\.posthog\.com\//, (r) => r.abort()); };
 
 /** The page under test plus one browser. open() gives a page in its own context (own localStorage). */
 export async function start() {
   const { url, server } = await site();
   const browser = await engines[process.env.BROWSER || "chromium"].launch();
 
-  /** libs: { "dawn-focus-lock": "js source" } answers that shared lib; real: the real libs and fonts; every other outside request is refused. */
-  async function open({ at: where = "", libs = {}, real = false, init, freeze = false, context = {} } = {}) {
+  /** libs: { "dawn-focus-lock": "js source" } answers that shared lib; real: the real libs and fonts; every other outside request is refused.
+   *  as: serves the local page under that address, for code that runs on the live host only. sent: every refused request with a body. */
+  async function open({ at: where = "", libs = {}, real = false, as, init, freeze = false, context = {} } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, ...context });
-    await ctx.route((u) => !u.toString().startsWith(url), (r) => {
+    const sent = [];
+    await ctx.route((u) => !u.toString().startsWith(url), async (r) => {
+      const q = r.request();
+      if (as && q.url().startsWith(as)) { const f = await fetch(url + q.url().slice(as.length)); return r.fulfill({ status: f.status, contentType: f.headers.get("content-type") || "", body: Buffer.from(await f.arrayBuffer()) }); }
+      if (q.method() === "POST") sent.push({ url: q.url(), body: q.postData() });
       const lib = Object.keys(libs).find((k) => r.request().url().endsWith(`/${k}.js`));
       if (lib) return r.fulfill({ contentType: "text/javascript", body: libs[lib] });
       return real && OUTSIDE.test(r.request().url()) ? answer(r) : r.abort();
@@ -82,8 +87,8 @@ export async function start() {
     const page = await ctx.newPage(), errors = [], warnings = [];
     page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
     page.on("console", (m) => { if (m.type() === "warning") warnings.push(m.text()); });
-    await page.goto(url + where, { waitUntil: "load" });
-    return { page, errors, warnings, close: () => ctx.close() };
+    await page.goto((as || url) + where, { waitUntil: "load" });
+    return { page, errors, warnings, sent, close: () => ctx.close() };
   }
   return { url, browser, open, stop: async () => { await browser.close(); server?.close(); } };
 }

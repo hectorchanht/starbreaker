@@ -15,7 +15,7 @@ async function record() {
   const launch = chromium.launch.bind(chromium), open = new Set(); let n = 0;
   const save = async (page) => {
     if (!open.delete(page)) return;
-    const own = (await page.coverage.stopJSCoverage()).filter((e) => /^http:\/\/127\.0\.0\.1:\d+\/(index\.html)?(\?.*)?$/.test(e.url));
+    const own = (await page.coverage.stopJSCoverage()).filter((e) => /^(http:\/\/127\.0\.0\.1:\d+|https:\/\/starbreaker\.dawnstudio\.app)\/(index\.html)?(\?.*)?$/.test(e.url));
     fs.writeFileSync(path.join(dir, `${process.pid}-${n++}.json`), JSON.stringify(own.map(({ source, functions }) => ({ source, functions }))));
   };
   const watch = async (page) => {

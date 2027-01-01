@@ -10,7 +10,7 @@ repo: hectorchanht/starbreaker
 
 The window `keydown` handler takes every key (`index.html:689`). Typing the redeem code mid-round walks the player, Space in
 the box swings the sword and never reaches the box, and Space on the focused 出陣 button does not start the run.
-Checks: `tests/coverage-paths-6.mjs:135`, `tests/coverage-paths-4.mjs:260`.
+Checks: `tests/coverage-paths-6.mjs:92-93`, `tests/coverage-paths-4.mjs:233`.
 
 ## Done when
 - The handler ignores events whose target is an input or a button.

@@ -4,6 +4,7 @@
 //      (known bug: a language the game lacks is overwritten with the one the game opens in)
 //   3. redeem box: where it lands when the language bar is gone, and that it still works there
 //   4. phone held sideways (known bug: 再戰 is cut off the card, and 出陣 too on the smaller sizes)
+//   5. analytics and crash reports: live host only, anonymous, once per crash, silent under Do-Not-Track, harmless when blocked
 //
 //   node tests/coverage-paths-8.mjs [--file x.html] [--strict]
 import { start, reporter } from "./helpers/harness.mjs";
@@ -98,6 +99,30 @@ for (const [width, height] of [[568, 320], [640, 360], [844, 390], [932, 430]]) 
   (width >= 844 ? check : knownBug)(startOk, `sideways ${width}x${height}: 出陣 takes the tap`);
   knownBug(retryOk, `sideways ${width}x${height}: 再戰 takes the tap`);
   await close();
+}
+
+// ---------- 5. analytics ----------
+{
+  // every request is refused by the harness, so nothing reaches the real project. No sendBeacon: its body cannot be read here
+  const visit = async (as, dnt) => {
+    const { page, errors, sent, close } = await open({ as, init: `Object.defineProperty(navigator, "sendBeacon", { value: undefined }); ${dnt ? 'Object.defineProperty(navigator, "doNotTrack", { value: "1" });' : ""}` });
+    await page.tap("#startBtn");
+    await page.evaluate(() => { for (let i = 0; i < 2; i++) setTimeout(() => { throw new Error('crash of "someone@example.com" 1234567'); }); });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => DA.flush());
+    await page.waitForFunction(() => S.runTime > .1, null, { timeout: 5000 }).catch(() => {});
+    const runs = await page.evaluate(() => S.runTime > .1);
+    await close(); return { runs, crashes: errors.length, sent, events: sent.flatMap((s) => JSON.parse(s.body).batch) };
+  };
+  const live = await visit("https://starbreaker.dawnstudio.app/");
+  const crash = live.events.filter((e) => e.event === "error");
+  check(live.events.some((e) => e.event === "session_start") && live.events.every((e) => e.properties.game === "starbreaker"), `the live host reports the visit as starbreaker (${live.events.map((e) => e.event)})`);
+  check(live.crashes === 2 && crash.length === 1 && crash[0].properties.line > 0 && !/someone|1234567/.test(JSON.stringify(crash)), `a crash on a player's phone is reported, once, without what was typed ("${crash[0]?.properties.message}")`);
+  check(live.events.every((e) => e.properties.$ip === "0.0.0.0" && e.properties.$process_person_profile === false), "every event is anonymous: no IP, no person profile");
+  check(live.runs, "with analytics blocked the game still runs");
+  const dnt = await visit("https://starbreaker.dawnstudio.app/", true), local = await visit();
+  check(dnt.sent.length === 0 && dnt.runs, `Do-Not-Track sends nothing (${dnt.sent.length})`);
+  check(local.sent.length === 0 && local.runs, `a local or preview copy sends nothing (${local.sent.length})`);
 }
 
 await stop();

@@ -13,6 +13,8 @@ repo: hectorchanht/starbreaker
 `tests/coverage-paths-6.mjs:11`, `tests/coverage-paths.mjs:15`, `tests/coverage-paths-3.mjs:16` (60-62 lines per pair).
 Reuse: a new `tests/harness.mjs` built from the existing `tests/coverage-paths-6.mjs:11-66`.
 
+Done 2027-01-01: `tests/helpers/harness.mjs`; 9 clones / 89 lines left.
+
 ## Done when
 - The browser suites import the harness, and `npm test` prints the same number of PASS lines as before.
 - `sweep.js repo .` is well below 38 / 674.

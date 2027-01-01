@@ -17,4 +17,4 @@ landscape the header (96 px) and footer (53 px) leave too little stage. Measured
 The battle controls themselves work in landscape. Portrait is guarded by `tests/buttons.mjs` (c).
 
 ## Done when
-- The six `sideways` known-bug checks in `tests/coverage-paths-7.mjs` pass and are plain `check` calls.
+- The six `sideways` known-bug checks in `tests/coverage-paths-8.mjs` pass and are plain `check` calls.
