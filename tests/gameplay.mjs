@@ -8,62 +8,9 @@
 //   node tests/gameplay.mjs --file x.html   # another build
 //   node tests/gameplay.mjs --strict        # also exit 1 on KNOWN-BUG checks (bugs found, not yet fixed)
 //
-// KNOWN-BUG checks assert the correct behaviour; they print BUG instead of FAIL and do not fail the run
-// unless --strict, so the suite stays green until product code is fixed.
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const strict = argv.includes("--strict");
-const file = path.resolve(opt("--file") || path.join(here, "..", "index.html"));
-const root = path.dirname(file);
-const server = http.createServer((req, res) => {
-  const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  const f = p === "/" ? file : path.join(root, p);
-  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-  fs.createReadStream(f).pipe(res);
-});
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const url = `http://127.0.0.1:${server.address().port}/`;
-
-let fails = 0, bugs = 0;
-const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
-const knownBug = (cond, msg) => { console.log(`${cond ? "PASS" : "BUG "}  ${msg}`); if (!cond) bugs++; };
-
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 900, height: 700 } });
-// offline + deterministic: no external scripts, rAF frozen (the test steps update() itself)
-await ctx.route((u) => !u.toString().startsWith(url), (r) => r.abort());
-await ctx.addInitScript(() => {
-  window.__raf = [];
-  window.requestAnimationFrame = (cb) => { window.__raf.push(cb); return window.__raf.length; };
-  window.cancelAnimationFrame = () => {};
-});
-
-async function fresh() {
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
-  await page.goto(url, { waitUntil: "load" });
-  // helpers inside the page: a beast of a known type at a known spot
-  await page.evaluate(() => {
-    window.__beast = (typeIdx, dist, angOff) => {
-      spawn(); const e = S.enemies[S.enemies.length - 1];
-      const tp = ROSTER[typeIdx]; const hp = Math.round(tp.hp * S.waveHpMul);
-      const a = S.ang + (angOff || 0);
-      Object.assign(e, { type: tp, hp, hpMax: hp, x: S.px + Math.cos(a) * dist, y: S.py + Math.sin(a) * dist, kbx: 0, kby: 0 });
-      return e;
-    };
-    window.__start = () => { document.getElementById("startBtn").click(); S.toSpawn = 0; S.enemies = []; };
-  });
-  return { page, errors };
-}
+// KNOWN-BUG checks assert the correct behaviour; they print BUG and do not fail the run (unless --strict) while the
+// bug is there. Once it is fixed they fail until they are turned into a plain check().
+import { check, knownBug, near, fresh, finish } from "./helpers/frozen-game.mjs";
 
 // ---------- 1. wave table: printed banner = spawn numbers ----------
 {
@@ -247,18 +194,19 @@ async function fresh() {
   await page.close();
 }
 
-// ---------- 8. KNOWN-BUG: two bites in the killing frame run gameOver twice ----------
+// ---------- 8. two bites in the killing frame end the run once ----------
 {
   const { page } = await fresh();
   const n = await page.evaluate(() => {
-    __start(); S.hp = 5;
+    localStorage.removeItem(BEST_KEY); __start(); S.hp = 5;
     const a = __beast(2, 0.9, 0), b = __beast(2, 0.9, Math.PI);
     update(0.01); a.windT = b.windT = 0.001;  // both bites due in the same frame
-    let calls = 0; const orig = window.gameOver; window.gameOver = function () { calls++; return orig.apply(this, arguments); };
+    let calls = 0, sounds = 0; const over = window.gameOver, die = window.sDie;
+    window.gameOver = function () { calls++; return over.apply(this, arguments); }; window.sDie = function () { sounds++; return die.apply(this, arguments); };
     update(0.01);
-    return calls;
+    return { calls, sounds, runs: JSON.parse(localStorage.getItem(BEST_KEY)).runs };
   });
-  knownBug(n === 1, `gameOver runs once when two beasts bite in the killing frame (ran ${n}×: double death sound, two record count-ups)`);
+  check(n.calls === 2 && n.sounds === 1 && n.runs === 1, `two beasts biting in the killing frame: one death sound, one saved run (${JSON.stringify(n)})`);
   await page.close();
 }
 
@@ -276,7 +224,4 @@ async function fresh() {
   await page.close();
 }
 
-await browser.close();
-server.close();
-console.log(`\n${fails ? fails + " FAIL" : "ALL PASS"}${bugs ? ` · ${bugs} KNOWN-BUG` : ""}`);
-process.exit(fails || (strict && bugs) ? 1 : 0);
+await finish();

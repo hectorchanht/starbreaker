@@ -12,12 +12,10 @@
 //   node tests/screen-first.mjs --url https://starbreaker.dawnstudio.app/ # the live site
 //   --shot out.png saves the 360x740 first screen. DGS_LIB=/path/dawn-game-settings.js serves that file in
 //   place of the shared copy (before it is live).
-import http from "node:http";
 import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { site, steady, flag, download } from "./helpers/harness.mjs";
 
 const gearCover = () => {
   const W = innerWidth, H = innerHeight;
@@ -42,32 +40,17 @@ const GAME = {"langKey":"starbreaker-lang","langSel":".langbar","soundSel":"#mut
 const LIB_URL = "https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js";
 const LIB_MD5 = "9fb2de3978da844b36e9a36433ef20d9";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html"));
-  const root = path.dirname(file);
-  server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const f = p === "/" ? file : path.join(root, p);
-    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
+const { url, server } = await site();
 
 let fails = 0;
 const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await steady(ctx);
 let libServed = null;
 await ctx.route(LIB_URL, async (route) => {
   if (process.env.DGS_LIB) { const body = fs.readFileSync(process.env.DGS_LIB); libServed = body; return route.fulfill({ status: 200, contentType: "text/javascript", body }); }
-  const r = await route.fetch(); libServed = await r.body(); return route.fulfill({ response: r, body: libServed });
+  const r = await download(LIB_URL); libServed = r.body; return route.fulfill(r);
 });
 const page = await ctx.newPage();
 const errors = [];
@@ -90,7 +73,7 @@ const first = await page.evaluate((G) => {
   return { lang, redeem, testerMsg, gears: gears.length, gw: g ? g.width : 0, gh: g ? g.height : 0, persistent: ctrls.map(lab), libMounted: !!window.DawnGameSettingsMounted };
 }, GAME);
 first.overlaps = await page.evaluate(gearCover) || [];
-if (opt("--shot")) await page.screenshot({ path: opt("--shot") });
+if (flag("--shot")) await page.screenshot({ path: flag("--shot") });
 console.log(`      first screen controls (${first.persistent.length}): ${JSON.stringify(first.persistent)}`);
 check(first.redeem === 0, `(a) no redeem box on the first screen (found ${first.redeem})`);
 check(first.lang.length === 0, `(a) no language control on the first screen (found ${JSON.stringify(first.lang)})`);
@@ -143,7 +126,7 @@ if (GAME.playSel) {
   for (const sel of [].concat(GAME.playSel)) { try { await p2.click(sel, { timeout: 4000 }); } catch (e) { console.log("      (play step not clickable: " + sel + ")"); } await p2.waitForTimeout(900); }
   await p2.waitForTimeout(1500);
   const cov = await p2.evaluate(gearCover);
-  if (opt("--shot")) await p2.screenshot({ path: opt("--shot").replace(/\.png$/, "-play.png") });
+  if (flag("--shot")) await p2.screenshot({ path: flag("--shot").replace(/\.png$/, "-play.png") });
   check(cov !== null, "(b) ⚙ still reachable in play");
   check(cov && cov.length === 0, `(b) ⚙ covers no control or HUD text in play (${JSON.stringify(cov)})`);
 }

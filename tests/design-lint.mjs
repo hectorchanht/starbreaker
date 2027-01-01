@@ -10,36 +10,17 @@
 //   node tests/design-lint.mjs                        # the repo's index.html, served locally
 //   node tests/design-lint.mjs --file other.html      # another build (e.g. pre-fix, to prove it fails)
 //   node tests/design-lint.mjs --url https://starbreaker.dawnstudio.app/
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { site, steady } from "./helpers/harness.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html"));
-  const root = path.dirname(file);
-  const types = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-  server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const f = p === "/" ? file : path.join(root, p);
-    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
+const { url, server } = await site();
 
 let fails = 0;
 const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+await steady(ctx);
 const page = await ctx.newPage();
 await page.addInitScript(() => { try { localStorage.removeItem("starbreaker-lang"); } catch {} });
 const errors = [];

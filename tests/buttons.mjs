@@ -5,33 +5,19 @@
 //   (b) on every screen that has them, each button shows a visible fill or border against what is behind it
 // The sound pill (#muteBtn) and buttons built by the shared libs or the redeem box have their own rule sets.
 // Usage: node tests/buttons.mjs [--file other.html | --url https://starbreaker.dawnstudio.app/] [--shots dir]
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { site, steady, flag } from "./helpers/harness.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html")), root = path.join(here, "..");
-  server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname), f = p === "/" ? file : path.join(root, p);
-    if ((f !== file && !f.startsWith(root + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
+const { url, server } = await site();
 let fails = 0;
 const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
-const shots = opt("--shots"); if (shots) fs.mkdirSync(shots, { recursive: true });
+const shots = flag("--shots"); if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); // one context: the shared libs load once
+await steady(ctx);
 const page = await ctx.newPage();
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
 await page.goto(url, { waitUntil: "load" });

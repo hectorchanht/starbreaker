@@ -1,34 +1,12 @@
 // Shared harness of the coverage-paths-*.mjs suites: the real index.html served locally and opened in Chromium, rAF
 // frozen, external scripts blocked. fresh() opens a page with the step helpers (__beast, __start, __clearKeys).
-// Flags of every suite: [--file x.html] [--strict] (strict: a known bug fails the run too).
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+// Flags: see harness.mjs.
+import { start, reporter } from "./harness.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const strict = argv.includes("--strict");
-const file = path.resolve(opt("--file") || path.join(here, "..", "..", "index.html"));
-const root = path.dirname(file);
-const server = http.createServer((req, res) => {
-  const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  const f = p === "/" ? file : path.join(root, p);
-  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-  fs.createReadStream(f).pipe(res);
-});
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-export const url = `http://127.0.0.1:${server.address().port}/`;
-
-let fails = 0, bugs = 0;
-export const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
-export const knownBug = (cond, msg) => { console.log(`${cond ? "PASS" : "BUG "}  ${msg}`); if (!cond) bugs++; };
+export const { url, browser, stop } = await start();
+export const { check, knownBug, done } = reporter();
 export const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
-export const browser = await chromium.launch();
 export const ctx = await browser.newContext({ viewport: { width: 900, height: 700 }, hasTouch: true });
 await ctx.route((u) => !u.toString().startsWith(url), (r) => r.abort());
 await ctx.addInitScript(() => {
@@ -59,8 +37,6 @@ export async function fresh(init) {
 
 /** Last line of a suite: closes everything, prints the count and exits. */
 export async function finish() {
-  await browser.close();
-  server.close();
-  console.log(`\n${fails ? fails + " FAIL" : "ALL PASS"}${bugs ? ` · ${bugs} KNOWN-BUG` : ""}`);
-  process.exit(fails || (strict && bugs) ? 1 : 0);
+  await stop();
+  done();
 }

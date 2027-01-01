@@ -7,34 +7,20 @@
 //   (d) every glyph slot is really drawn from the shared lib; with the lib blocked the words come back (no blank button)
 //   (e) the difficulty strip prints the numbers the game applies
 // Usage: node tests/icon-law.mjs [--file other.html | --url https://starbreaker.dawnstudio.app/] [--shots dir]
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { site, steady, flag } from "./helpers/harness.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html")), root = path.dirname(file);
-  server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname), f = p === "/" ? file : path.join(root, p);
-    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
+const { url, server } = await site();
 let fails = 0;
 const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
-const shots = opt("--shots"); if (shots) fs.mkdirSync(shots, { recursive: true });
+const shots = flag("--shots"); if (shots) fs.mkdirSync(shots, { recursive: true });
 const shot = (page, n) => (shots ? page.screenshot({ path: path.join(shots, n + ".png") }) : null);
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+await steady(ctx);
 const errors = [];
 async function open(lang, { block = false } = {}) {
   const page = await ctx.newPage();
@@ -124,7 +110,7 @@ for (const lang of ["zh", "en", "ja", "ko"]) {
 { // (b) the stage must not jump while the late chrome (⚙, sound button) mounts
   const page = await ctx.newPage();
   await page.addInitScript(() => { window.__tops = new Set(); const t = () => { const h = document.getElementById("dgcHeader"); if (h && h.querySelector("#hud") && document.documentElement.classList.contains("glyphs") && document.querySelector(".dawn-lock-toggle")) window.__tops.add(Math.round(h.getBoundingClientRect().height)); requestAnimationFrame(t); }; requestAnimationFrame(t); });
-  await page.route("**/dawn-game-settings.js", async (r) => { const res = await r.fetch(); await new Promise((f) => setTimeout(f, 700)); await r.fulfill({ response: res }); });
+  await page.route("**/dawn-game-settings.js", async (r) => { await new Promise((f) => setTimeout(f, 700)); await r.fallback(); });
   await page.goto(url, { waitUntil: "load" }); await page.waitForTimeout(900);
   const tops = await page.evaluate(() => [...window.__tops]);
   check(tops.length > 0 && Math.max(...tops) - Math.min(...tops) <= 2, `(b) header height stays put while ⚙ mounts (${JSON.stringify(tops)})`);

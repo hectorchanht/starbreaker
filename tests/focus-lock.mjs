@@ -14,39 +14,21 @@
 //   node tests/focus-lock.mjs --file other.html        # another build (e.g. the pre-fix one, to prove it fails)
 //   node tests/focus-lock.mjs --url https://starbreaker.dawnstudio.app/   # the live site
 //   --shot out.png saves a 390x844 screenshot mid-round (locked)
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { site, steady, flag } from "./helpers/harness.mjs";
 
 const LIB_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
 const LIB_MD5 = "fd113e641c27d4d26cdbea4f57fedc34";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html"));
-  const root = path.dirname(file);
-  server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const f = p === "/" ? file : path.join(root, p);
-    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
+const { url, server } = await site();
 
 let fails = 0;
 const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) fails++; };
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+await steady(ctx);
 let libBody = null;
 ctx.on("response", async (r) => { if (r.url() === LIB_URL) { try { libBody = await r.body(); } catch {} } });
 
@@ -211,7 +193,7 @@ const startRound = (page) => page.evaluate(() => { document.getElementById("star
   check(md5 === LIB_MD5, `shared lib ${LIB_URL} served byte-identical to the pinned MD5 (${md5})`);
   const st = await lockState(page);
   check(st && st.state === "locked", "live loop running: still locked mid-round");
-  const shot = opt("--shot"); if (shot) { await page.screenshot({ path: shot }); console.log(`      screenshot → ${shot}`); }
+  const shot = flag("--shot"); if (shot) { await page.screenshot({ path: shot }); console.log(`      screenshot → ${shot}`); }
   check(errors.length === 0, `no page errors ${JSON.stringify(errors)}`);
   await page.close();
 }
