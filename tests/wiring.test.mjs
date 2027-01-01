@@ -12,10 +12,10 @@ const check = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`);
 const steps = JSON.parse(read("tests/package.json")).scripts.test.split("&&").map((s) => s.trim());
 const suites = readdirSync(here).filter((f) => f.endsWith(".mjs"));
 const unrun = suites.filter((f) => !steps.includes(`node ${f}`));
-check(suites.length >= 20 && unrun.length === 0, `npm test runs every suite in tests/ (${suites.length}, not run: ${JSON.stringify(unrun)})`);
+check(suites.length >= 23 && unrun.length === 0, `npm test runs every suite in tests/ (${suites.length}, not run: ${JSON.stringify(unrun)})`);
 
 // known bugs do not fail the run, so the list is pinned: a new one needs a todo in .planning/todos/ and a line here
-const KNOWN = { "gameplay.mjs": 1, "coverage-paths-4.mjs": 6, "coverage-paths-6.mjs": 2, "coverage-paths-7.mjs": 4, "coverage-paths-8.mjs": 3 };
+const KNOWN = { "gameplay.mjs": 1, "coverage-paths-4.mjs": 6, "coverage-paths-6.mjs": 2, "coverage-paths-7.mjs": 4, "coverage-paths-8.mjs": 3, "coverage-paths-9.mjs": 1 };
 const found = Object.fromEntries(suites.map((f) => [f, readFileSync(join(here, f), "utf8").match(/\bknownBug\)?\(/g)?.length]).filter(([, n]) => n));
 const drift = [...new Set([...Object.keys(KNOWN), ...Object.keys(found)])].filter((f) => KNOWN[f] !== found[f]).map((f) => `${f}: ${found[f] || 0}, pinned ${KNOWN[f] || 0}`);
 check(drift.length === 0, `known-bug checks are the pinned ones (${JSON.stringify(drift)})`);
