@@ -10,7 +10,7 @@ import { download, reporter, root } from "./helpers/harness.mjs";
 const { check, done } = reporter();
 const lib = (name) => `https://dawnstudio.app/lib/${name}/v1/${name}.js`;
 const PINS = {
-  [lib("dawn-glyph")]: "c5fc152ea6714f78d462dd79bdaecd31",
+  [lib("dawn-glyph")]: "a52a0940053e029ce682628ddb4aa9e9",
   [lib("dawn-teach") + "?v=1.1.0"]: "b0d781de8f6a9fb697d8c4be42e11055",
   [lib("dawn-pack")]: "e319352c48954694129248e9110be37a",
   [lib("dawn-lang")]: "39035c05d89c21b6354204eeeeaf512d",
