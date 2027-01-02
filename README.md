@@ -19,4 +19,4 @@ Baseline commit = 2026-11-30 live 網站的 byte-identical snapshot。
 
 **存檔豁免：** 本作為 run 制，局與局之間不帶任何貨幣或收藏，故不設進度存檔；只存設定、最佳戰績及禮包擁有權（`starbreaker-pack`，三件純外觀）。`tests/pack.mjs` 守住：一局完結後如多存任何東西即 FAIL。
 
-**首課：** 未有紀錄的玩家，第一波經共用 [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js) 學移動、破、避開。期間場上最多 `TEACH_MAX` 隻獸，與提示條所印數字相同。測試：`tests/first-lesson.mjs`。
+**首課：** 未有紀錄的玩家，第一波開頭學移動與破，首次見獸亮牙才學避開，經共用 [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js) 提示。提示顯示期間場上最多 `TEACH_MAX` 隻獸，與提示條所印數字相同。測試：`tests/first-lesson.mjs`。

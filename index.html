@@ -341,7 +341,7 @@
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <!-- DAWN GLYPH LIB — shared silhouettes, one id = one meaning (Dawn-Glyph-Dictionary); never a private copy here -->
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js"></script>
-<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js?v=1.1.0"></script>
 <script>
 "use strict";
 /* ============ 破軍 STARBREAKER — first-person Musou slice ============
@@ -605,12 +605,13 @@ function fillRecords(){
   var c = document.getElementById('bCombo'); if(c){ if(b) c.innerHTML = b.combo + ' <small>' + t.comboUnit + '</small>'; else c.textContent = '—'; }
   setText('recLine', b ? t.recRuns(b.runs) : t.recEmpty);
 }
-/* ---------- first lesson (shared DawnTeach): wave 1 of a player with no record. While it runs at most TEACH_MAX beasts stand
-   at once, the number the strip prints; it ends with the third step, the skip button or the wave. ---------- */
+/* ---------- first lesson (shared DawnTeach), for a player with no record: move and break open wave 1, stepping away is taught
+   the first time a beast flashes its fangs. While a step shows, at most TEACH_MAX beasts stand, the number the bar prints;
+   the end of the wave ends it. ---------- */
 var TEACH_MAX = 2, TEACH = window.DawnTeach ? DawnTeach.create({ game:'starbreaker', host:'#teach', lang:function(){ return LANG; },
   known:function(){ return !!loadBest(); }, cap:{ glyph:'beast', text:'≤ ' + TEACH_MAX }, steps:[
-    { id:'move', glyph:'boot', target:'#stick', text:{ zh:'移動', en:'Move', ja:'移動する', ko:'이동' } },
-    { id:'break', glyph:'act-fight', target:'#atkBtn', text:{ zh:'對住獸出「破」', en:'Face a beast and BREAK', ja:'獣に向かって「破」', ko:'짐승을 향해 「파」' } },
+    { id:'move', open:true, glyph:'boot', target:'#stick', text:{ zh:'移動', en:'Move', ja:'移動する', ko:'이동' } },
+    { id:'break', open:true, glyph:'act-fight', target:'#atkBtn', text:{ zh:'對住獸出「破」', en:'Face a beast and BREAK', ja:'獣に向かって「破」', ko:'짐승을 향해 「파」' } },
     { id:'away', glyph:'dash', target:'#dashBtn', text:{ zh:'獸亮牙就行開', en:'Step away when the fangs flash', ja:'牙が光ったら離れる', ko:'이빨이 번쩍이면 물러나기' } } ] }) : null;
 function taught(id){ if(TEACH) TEACH.hit(id); }
 function teachFull(){ return !!(TEACH && TEACH.on) && S.enemies.filter(function(e){ return !e.dead; }).length >= TEACH_MAX; }
@@ -798,7 +799,7 @@ function update(dt){
     if(e.stun>0){ e.stun -= dt; }  /* 踉蹌 — 中刀嗰下停頓，唔郁 */
     else if(e.state==='chase'){
       if(dist > .95){ var bs = e.type.spd*D().spd; e.x += dx/dist*bs*dt; e.y += dy/dist*bs*dt; }
-      else if(e.biteCd<=0){ e.state='wind'; e.windT = D().tell; }  /* telegraph: 亮牙 0.5s（地獄 0.3s） */
+      else if(e.biteCd<=0){ e.state='wind'; e.windT = D().tell; if(TEACH) TEACH.meet('away'); }  /* telegraph: 亮牙 0.5s（地獄 0.3s） */
     } else if(e.state==='wind'){
       e.windT -= dt;
       if(dist > 1.35){ e.state='chase'; taught('away'); }                    /* 行開就咬唔到 — fair */

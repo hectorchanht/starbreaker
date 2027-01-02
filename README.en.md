@@ -19,4 +19,4 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 
 **Save exemption:** runs carry no currency and no collection into each other, so there is no progress save; only settings, best records and the owned pack (`starbreaker-pack`, three looks, no stats) are kept. `tests/pack.mjs` pins it: a finished run that stores anything else fails.
 
-**First lesson:** wave 1 of a player with no record teaches move, break and step away through the shared [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js). At most `TEACH_MAX` beasts stand at once while it runs, the number the strip prints. Test: `tests/first-lesson.mjs`.
+**First lesson:** a player with no record learns move and break at the start of wave 1, and stepping away the first time fangs flash, through the shared [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js). At most `TEACH_MAX` beasts stand at once while a step shows, the number the bar prints. Test: `tests/first-lesson.mjs`.
