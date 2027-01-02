@@ -580,7 +580,14 @@ function syncDiff(){
 var S = null, LOCK = null;
 /* ---------- 戰績: best of every finished run (this device) ---------- */
 var BEST_KEY = 'starbreaker-best', CHROME = null;
-function loadBest(){ try{ var b = JSON.parse(window.localStorage.getItem(BEST_KEY) || 'null'); if(b && typeof b.runs === 'number') return b; }catch(e){} return null; }
+/* No progress save on purpose: a run carries nothing into the next one. What is kept is settings, the best numbers and the owned pack
+   (looks only). tests/pack.mjs fails when a run stores anything else. */
+var PACK_KEY = 'starbreaker-pack', LOOK = null;
+var PLAIN = { trail:'#3ecf9a', arc:'#c9f5e3', core:'#ffffff', blade:'#dfe8e2', guard:'#3ecf9a' }, STAR = { trail:'#ffd23e', arc:'#ffc24a', core:'#fff6d8', blade:'#f6d277', guard:'#c8452f' };
+function packOwned(){ try{ return window.localStorage.getItem(PACK_KEY) === '1'; }catch(e){ return false; } }
+function dress(){ LOOK = packOwned() ? STAR : PLAIN; }
+dress();
+function loadBest(){ try{ var b = JSON.parse(window.localStorage.getItem(BEST_KEY) || 'null'); if(b && typeof b.runs === 'number'){ ['kills','wave','combo','time'].forEach(function(k){ b[k] = b[k]|0; }); return b; } }catch(e){} return null; }
 function saveBest(s){
   var b = loadBest() || { kills:0, wave:0, combo:0, time:0, runs:0 };
   b.kills = Math.max(b.kills, s.kills|0); b.wave = Math.max(b.wave, s.wave|0); b.combo = Math.max(b.combo, s.bestCombo|0);
@@ -755,7 +762,7 @@ function update(dt){
   S.px += wx*spd*dt; S.py += wy*spd*dt;
   var R = 17; S.px = Math.max(-R, Math.min(R, S.px)); S.py = Math.max(-R, Math.min(R, S.py));
   /* 疾走簽名 — 玉色殘影碎片拖尾 */
-  if(dashing && wl>.2){ S.dashFxT -= dt; if(S.dashFxT<=0){ S.dashFxT = .04; spawnP({x:S.px, y:S.py, h:.45, vx:0, vy:0, life:.3, col:'#3ecf9a', size:.16, shape:'shard', rot:S.ang, vr:0}); } }
+  if(dashing && wl>.2){ S.dashFxT -= dt; if(S.dashFxT<=0){ S.dashFxT = .04; spawnP({x:S.px, y:S.py, h:.45, vx:0, vy:0, life:.3, col:LOOK.trail, size:.16, shape:'shard', rot:S.ang, vr:0}); } }
 
   /* spawning */
   if(S.toSpawn>0){ S.spawnT -= dt; if(S.spawnT<=0){ spawn(); S.toSpawn--; S.spawnT = S.spawnGap; } }
@@ -978,14 +985,14 @@ function render(){
   var baseA = .5 + (sw? 0 : Math.sin(S.t*1.7)*.03), sweepA = S.slashSide * (sw? (-1.1 + sw*2.2) : 0); /* 待機呼吸擺動 — 武器係活嘅 */
   ctx.save(); ctx.translate(W*.82 + S.shakeX, H*1.02 + S.shakeY); ctx.rotate(baseA + sweepA - .5);
   ctx.fillStyle='#5c4326'; ctx.fillRect(-4,-H*.42,8,H*.42);
-  ctx.fillStyle='#dfe8e2'; ctx.beginPath(); ctx.moveTo(-7,-H*.42); ctx.lineTo(0,-H*.58); ctx.lineTo(7,-H*.42); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#3ecf9a'; ctx.fillRect(-7,-H*.425,14,4);
+  ctx.fillStyle=LOOK.blade; ctx.beginPath(); ctx.moveTo(-7,-H*.42); ctx.lineTo(0,-H*.58); ctx.lineTo(7,-H*.42); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=LOOK.guard; ctx.fillRect(-7,-H*.425,14,4);
   ctx.restore();
   if(S.slashT>0){ /* slash arc flash */
-    ctx.save(); ctx.globalAlpha = S.slashT/.18*.5; ctx.strokeStyle='#c9f5e3'; ctx.lineWidth=10; ctx.beginPath();
+    ctx.save(); ctx.globalAlpha = S.slashT/.18*.5; ctx.strokeStyle=LOOK.arc; ctx.lineWidth=10; ctx.beginPath();
     ctx.arc(W/2, H*.56, Math.min(W,H)*.34, Math.PI*(0.15+ (S.slashSide>0? (1-sw)*.7 : .15+sw*.7)), Math.PI*(0.15+(S.slashSide>0? (1-sw)*.7+.25 : .15+sw*.7+.25))); ctx.stroke(); ctx.restore();
     /* white core trail — 斬擊殘光，節奏嘅尾巴 */
-    ctx.save(); ctx.globalAlpha = S.slashT/.18*.8; ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.beginPath();
+    ctx.save(); ctx.globalAlpha = S.slashT/.18*.8; ctx.strokeStyle=LOOK.core; ctx.lineWidth=3; ctx.beginPath();
     ctx.arc(W/2, H*.56, Math.min(W,H)*.34, Math.PI*(0.15+ (S.slashSide>0? (1-sw)*.7 : .15+sw*.7)), Math.PI*(0.15+(S.slashSide>0? (1-sw)*.7+.25 : .15+sw*.7+.25))); ctx.stroke(); ctx.restore();
   }
   if(S.hurtT>.25){ ctx.fillStyle='rgba(255,45,32,'+((S.hurtT-.25)*.5)+')'; ctx.fillRect(0,0,W,6); ctx.fillRect(0,H-6,W,6); }
@@ -1111,8 +1118,22 @@ setTimeout(mount,600);setTimeout(mount,1800);
 <!-- /DAWN TESTER UNLOCK -->
 
 <!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
+<!-- Starter pack (canon STARTER PACK STANDARD): three looks, no stats; shared card https://dawnstudio.app/lib/dawn-pack/v1/ -->
+<div id="dawnPack"></div>
+<script src="https://dawnstudio.app/lib/dawn-pack/v1/dawn-pack.js"></script>
+<script>
+if(window.DawnPack) DawnPack.mount({ host:"#dawnPack", langKey:"starbreaker-lang",
+  items:[
+    { glyph:"crit", n:1, name:{ zh:"碎星金刃", en:"Star-gold blade", ja:"砕星の金刃", ko:"쇄성 금빛 칼날" } },
+    { glyph:"act-fight", n:1, name:{ zh:"金焰刀光", en:"Gold-flame slash", ja:"金炎の太刀筋", ko:"금빛 불꽃 검광" } },
+    { glyph:"speed", n:1, name:{ zh:"踏星殘影", en:"Star-step dash trail", ja:"踏星の残像", ko:"별걸음 잔상" } }
+  ],
+  value:{ zh:"三件外觀一齊換上，攻擊、體力、紀錄完全不變。", en:"All three looks go on together. Attack, HP and records stay exactly the same.", ja:"三つの見た目をまとめて装備。攻撃・体力・記録は一切変わりません。", ko:"세 가지 외형이 함께 적용됩니다. 공격, 체력, 기록은 그대로입니다." },
+  ready:function(){ return !!loadBest(); }, owned:packOwned,
+  grant:function(){ window.localStorage.setItem(PACK_KEY, "1"); dress(); } });
+</script>
 <script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
-<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"starbreaker-lang","reserve":["#hud > .hudrow:first-child"],"sections":[{"key":"lang","sel":".langbar"},{"key":"sound","sel":"#muteBtn"},{"key":"theme","sel":"#themeBtn","label":{"zh":"外觀","en":"Appearance","ja":"外観","ko":"화면 테마"}}]});</script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"starbreaker-lang","reserve":["#hud > .hudrow:first-child"],"sections":[{"key":"lang","sel":".langbar"},{"key":"sound","sel":"#muteBtn"},{"key":"theme","sel":"#themeBtn","label":{"zh":"外觀","en":"Appearance","ja":"外観","ko":"화면 테마"}},{"key":"other","sel":"#dawnPack","label":window.DawnPack&&DawnPack.TITLE}]});</script>
 <!-- /DAWN GAME SETTINGS -->
 <!-- LIGHT / DARK: the shared @dawn-studio/theme, loaded by URL only. Dark opens first, a saved choice wins (first script in <head>).
      The painted scene, the HUD and the play controls are dark in both themes; menus, settings and text panels follow the theme. -->

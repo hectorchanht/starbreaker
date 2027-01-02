@@ -2,7 +2,7 @@
 //   1. every shared lib and font unreachable: a whole run still works through real taps, and the console names what is missing
 //   2. one frame throws: the loop carries on with the next one
 //   3. a shared lib that loads but throws in mount() (known bug for lock and chrome: the game never boots)
-//   4. a 戰績 save with missing fields (known bug: prints "undefined", and the next run stores null)
+//   4. a 戰績 save with missing fields reads them as 0, and the next run repairs it
 //   5. two thumbs: the stick keeps walking while the other thumb strikes, turns or dashes
 //   6. prefers-reduced-motion stops the card animations
 //   7. 404.html without its shared script still explains itself and leads home
@@ -75,8 +75,8 @@ const shown = (page, id) => page.evaluate((i) => !document.getElementById(i).cla
     fillRecords(); const printed = read();
     saveBest({ kills: 8, wave: 2, bestCombo: 3, runTime: 20 }); return { printed, stored: JSON.parse(localStorage.getItem(BEST_KEY)) };
   });
-  knownBug(!/undefined|NaN|null/.test(r.printed), `a save with missing fields prints no "undefined" or "NaN" (${r.printed})`);
-  knownBug(r.stored.kills === 8 && r.stored.wave === 2, `the next finished run repairs such a save (${JSON.stringify(r.stored)})`);
+  check(!/undefined|NaN|null/.test(r.printed), `a save with missing fields prints no "undefined" or "NaN" (${r.printed})`);
+  check(r.stored.kills === 8 && r.stored.wave === 2, `the next finished run repairs such a save (${JSON.stringify(r.stored)})`);
   await close();
 }
 

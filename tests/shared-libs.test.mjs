@@ -11,6 +11,7 @@ const { check, done } = reporter();
 const lib = (name) => `https://dawnstudio.app/lib/${name}/v1/${name}.js`;
 const PINS = {
   [lib("dawn-glyph")]: "906e48a412fba7bb9600ab1e851cbae6",
+  [lib("dawn-pack")]: "e319352c48954694129248e9110be37a",
   [lib("dawn-lang")]: "39035c05d89c21b6354204eeeeaf512d",
   [lib("dawn-theme")]: "26a7115669efbf8f7b07ff51c5bad2f6",
   [lib("dawn-404")]: "def79cff47218e94e0b97ad3fc1e5938",
