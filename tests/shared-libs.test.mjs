@@ -11,7 +11,7 @@ const { check, done } = reporter();
 const lib = (name) => `https://dawnstudio.app/lib/${name}/v1/${name}.js`;
 const PINS = {
   [lib("dawn-glyph")]: "c5fc152ea6714f78d462dd79bdaecd31",
-  [lib("dawn-teach")]: "b0d781de8f6a9fb697d8c4be42e11055",
+  [lib("dawn-teach") + "?v=1.1.0"]: "b0d781de8f6a9fb697d8c4be42e11055",
   [lib("dawn-pack")]: "e319352c48954694129248e9110be37a",
   [lib("dawn-lang")]: "39035c05d89c21b6354204eeeeaf512d",
   [lib("dawn-theme")]: "26a7115669efbf8f7b07ff51c5bad2f6",
@@ -21,13 +21,13 @@ const PINS = {
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const elsewhere = ["focus-lock.mjs", "game-chrome.mjs", "screen-first.mjs"].map((f) => read(`tests/${f}`))
   .filter((s) => /check\(md5 === LIB_MD5/.test(s)).map((s) => s.match(/LIB_URL = "([^"]+)"/)?.[1]);
-const used = [...new Set(["index.html", "404.html"].flatMap((f) => read(f).match(/https:\/\/dawnstudio\.app\/lib\/[^"'\s]+\.m?js/g) || []))];
+const used = [...new Set(["index.html", "404.html"].flatMap((f) => read(f).match(/https:\/\/dawnstudio\.app\/lib\/[^"'\s]+\.m?js(?:\?[^"'\s]*)?/g) || []))];
 const loose = used.filter((u) => !PINS[u] && !elsewhere.includes(u)), stale = Object.keys(PINS).filter((u) => !used.includes(u));
 check(used.length >= 7 && loose.length === 0, `each of the ${used.length} shared libs the pages load has a pin (without: ${JSON.stringify(loose)})`);
 check(stale.length === 0, `no pin for a lib the pages no longer load (${JSON.stringify(stale)})`);
 
 for (const [url, want] of Object.entries(PINS)) {
   const got = await download(url).then((r) => crypto.createHash("md5").update(r.body).digest("hex"), (e) => e.message);
-  check(got === want, `${url.split("/").pop()} is the pinned release (${got})`);
+  check(got === want, `${url.split("/").pop().split("?")[0]} is the pinned release (${got})`);
 }
 done();
