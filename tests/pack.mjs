@@ -9,7 +9,7 @@ import { start, reporter } from "./helpers/harness.mjs";
 
 const { check, done } = reporter();
 const { open, stop } = await start();
-const KEYS = ["starbreaker-lang", "starbreaker-diff", "starbreaker-best", "starbreaker-pack", "dawn-theme", "dawn-tester-unlock", "dawn-focus-lock"];
+const KEYS = ["starbreaker-lang", "starbreaker-diff", "starbreaker-best", "starbreaker-pack", "dawn-theme", "dawn-tester-unlock", "dawn-focus-lock", "dawn-anon-id", "dawn-last-visit"]; // the last two: analytics, live host only
 const phone = { real: true, context: { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" } };
 const button = "#dgsSheet #dawnPack button";
 const first = (page) => page.evaluate(() => { document.getElementById("startBtn").click(); const { enemies, parts, ang, t, ...run } = S; return JSON.stringify({ ...run, runTime: 0, toSpawn: 0, spawnT: 0 }); });

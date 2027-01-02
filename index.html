@@ -42,6 +42,7 @@
   /* HUD */
   #hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;
     display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:5;}
+  #teach{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;pointer-events:none;z-index:5;}   /* first lesson: in the sky, above the reticle */
   .hudrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
   .pill{display:inline-flex;align-items:center;gap:5px;background:var(--pill);border:1px solid var(--edge);
     border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap;}
@@ -85,7 +86,7 @@
   .dgc-tab .g{width:26px;height:26px;}
   .dgc-tab[aria-disabled=true]{opacity:.38;cursor:not-allowed;}
   /* a start / record card owns the stage: play controls step aside instead of sitting painted-over under it */
-  #stage:has(> .screen:not(.hidden)) #touch{visibility:hidden;}
+  #stage:has(> .screen:not(.hidden)) #touch, #stage:has(> .screen:not(.hidden)) #teach{visibility:hidden;}
   canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
   /* centre reticle */
   #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:4;opacity:.85;}
@@ -247,6 +248,8 @@
       </div>
     </div>
 
+    <div id="teach"></div>
+
     <div id="touch">
       <div id="stick"><div id="stickKnob"></div><span class="sr" id="stickLabel">移動</span></div>
       <div id="btns">
@@ -338,6 +341,7 @@
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <!-- DAWN GLYPH LIB — shared silhouettes, one id = one meaning (Dawn-Glyph-Dictionary); never a private copy here -->
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js"></script>
 <script>
 "use strict";
 /* ============ 破軍 STARBREAKER — first-person Musou slice ============
@@ -601,6 +605,15 @@ function fillRecords(){
   var c = document.getElementById('bCombo'); if(c){ if(b) c.innerHTML = b.combo + ' <small>' + t.comboUnit + '</small>'; else c.textContent = '—'; }
   setText('recLine', b ? t.recRuns(b.runs) : t.recEmpty);
 }
+/* ---------- first lesson (shared DawnTeach): wave 1 of a player with no record. While it runs at most TEACH_MAX beasts stand
+   at once, the number the strip prints; it ends with the third step, the skip button or the wave. ---------- */
+var TEACH_MAX = 2, TEACH = window.DawnTeach ? DawnTeach.create({ game:'starbreaker', host:'#teach', lang:function(){ return LANG; },
+  known:function(){ return !!loadBest(); }, cap:{ glyph:'beast', text:'≤ ' + TEACH_MAX }, steps:[
+    { id:'move', glyph:'boot', target:'#stick', text:{ zh:'移動', en:'Move', ja:'移動する', ko:'이동' } },
+    { id:'break', glyph:'act-fight', target:'#atkBtn', text:{ zh:'對住獸出「破」', en:'Face a beast and BREAK', ja:'獣に向かって「破」', ko:'짐승을 향해 「파」' } },
+    { id:'away', glyph:'dash', target:'#dashBtn', text:{ zh:'獸亮牙就行開', en:'Step away when the fangs flash', ja:'牙が光ったら離れる', ko:'이빨이 번쩍이면 물러나기' } } ] }) : null;
+function taught(id){ if(TEACH) TEACH.hit(id); }
+function teachFull(){ return !!(TEACH && TEACH.on) && S.enemies.filter(function(e){ return !e.dead; }).length >= TEACH_MAX; }
 function roundLive(){ return !!(S && S.started && !S.over); }
 function showScreen(id){ ['startScreen','overScreen','recScreen'].forEach(function(x){ var e = document.getElementById(x); if(e) e.classList.toggle('hidden', x !== id); }); }
 function chromeLive(live){
@@ -611,9 +624,10 @@ function chromeLive(live){
 function newGame(){
   S = { t:0, runTime:0, hp:100, hpMax:100, px:0, py:0, ang:-Math.PI/2, vx:0, vy:0,
         wave:0, toSpawn:0, spawnT:0, spawnGap:1, intermission:1.2, enemies:[], parts:[], pops:[], gons:[],
-        kills:0, waveKills:0, combo:0, comboT:0, bestCombo:0, atkCd:0, slashT:0, slashSide:1, trauma:0, hitstop:0,
+        kills:0, waveKills:0, combo:0, comboT:0, bestCombo:0, atkCd:0, walked:0, slashT:0, slashSide:1, trauma:0, hitstop:0,
         hurtT:0, dashT:0, dashFxT:0, over:false, started:true, shakeX:0, shakeY:0, waveHpMul:1, diff:DIFF_ID, healTotal:0, log:[] };
   nextWave();
+  if(TEACH) TEACH.start();
   chromeLive(true);
   if(LOCK) LOCK.roundStart();   /* GAME FOCUS LOCK: a round start locks the screen */
 }
@@ -625,6 +639,7 @@ function waveGap(w){ return Math.max(.34, 1.05 - w*.07); } /* 生成間隔 s */
 function waveHp(w){ return Math.round((1 + (w-1)*.18) * D().hp * 100) / 100; }   /* 獸 HP 倍率 × 難度 */
 function waveHeal(){ return Math.max(0, Math.min(S.hpMax - S.hp, Math.round((6 + S.wave*2) * D().heal))); }
 function nextWave(){
+  if(S.wave && TEACH) TEACH.finish();
   S.wave++; S.toSpawn = waveCount(S.wave); S.spawnGap = waveGap(S.wave); S.waveHpMul = waveHp(S.wave); S.spawnT = .4; S.waveKills = 0;
   showBanner(S.wave);
   document.getElementById('waveNum').textContent = S.wave;
@@ -671,6 +686,7 @@ function attack(){
     if(e.hp<=0 && !e.dead){ e.dead = true; e.dieT = 0; e.fallDir = S.slashSide; e.stun = 0; S.kills++; S.waveKills++; addGon(e, pick(['ドン！','バキッ','ズバッ','破！'])); sDie(); }
   }
   if(hitAny){
+    taught('break');
     S.combo++; S.comboT = 2; if(S.combo>S.bestCombo) S.bestCombo = S.combo;
     S.hitstop = crit? .09 : .05; S.trauma = Math.min(1, S.trauma + (crit? .5:.3)); sHit(crit);
     if(crit) addGon(null, 'バキッ！');
@@ -760,12 +776,13 @@ function update(dt){
   var wx = f.x*(-mz) + r.x*mx, wy = f.y*(-mz) + r.y*mx, wl = Math.hypot(wx,wy);
   if(wl>1){ wx/=wl; wy/=wl; }
   S.px += wx*spd*dt; S.py += wy*spd*dt;
+  S.walked += Math.hypot(wx,wy)*spd*dt; if(S.walked>=1) taught('move');
   var R = 17; S.px = Math.max(-R, Math.min(R, S.px)); S.py = Math.max(-R, Math.min(R, S.py));
   /* 疾走簽名 — 玉色殘影碎片拖尾 */
   if(dashing && wl>.2){ S.dashFxT -= dt; if(S.dashFxT<=0){ S.dashFxT = .04; spawnP({x:S.px, y:S.py, h:.45, vx:0, vy:0, life:.3, col:LOOK.trail, size:.16, shape:'shard', rot:S.ang, vr:0}); } }
 
   /* spawning */
-  if(S.toSpawn>0){ S.spawnT -= dt; if(S.spawnT<=0){ spawn(); S.toSpawn--; S.spawnT = S.spawnGap; } }
+  if(S.toSpawn>0){ S.spawnT -= dt; if(S.spawnT<=0 && !teachFull()){ spawn(); S.toSpawn--; S.spawnT = S.spawnGap; } }
   else if(S.enemies.length===0 && !S.over){ S.intermission -= dt; if(S.intermission<=0){ S.intermission = 2.2; settleWave(); } }
 
   /* enemies */
@@ -784,7 +801,7 @@ function update(dt){
       else if(e.biteCd<=0){ e.state='wind'; e.windT = D().tell; }  /* telegraph: 亮牙 0.5s（地獄 0.3s） */
     } else if(e.state==='wind'){
       e.windT -= dt;
-      if(dist > 1.35){ e.state='chase'; }                    /* 行開就咬唔到 — fair */
+      if(dist > 1.35){ e.state='chase'; taught('away'); }                    /* 行開就咬唔到 — fair */
       else if(e.windT<=0){
         e.state='chase'; e.biteCd = 1.1; e.lungeT = .16;
         /* 每種獸一個攻擊簽名：撲距、動態、粒子、擬音全部跟 sig 走，唔共用 generic 特效 */

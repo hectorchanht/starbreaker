@@ -18,3 +18,5 @@ Baseline commit = 2026-11-30 live 網站的 byte-identical snapshot。
 **測試**（`cd tests && npm ci && npm test`）：`screen-first.mjs`（遊戲畫面第一法）、`gameplay.mjs`（顯示的數值 = 計算的數值）、`focus-lock.mjs`（GAME FOCUS LOCK + 難度原則：lock 開關使用共用的 `dawnstudio.app/lib/dawn-focus-lock/v1`，回合進行中不會有卡片或 banner 遮住戰場，並檢查尋常 / 修羅 / 地獄的數值）。`icon-law.mjs`（GAME ICON LAW，conv-1771：在 320x640 及全部四種語言下，開始卡及戰鬥畫面只顯示 glyph + 數字，header <= 90px，戰場 >= 70%，文字保留為 accessible name 並放在 ? 面板；glyph 來自共用的 `dawnstudio.app/lib/dawn-glyph/v1`，該 lib 失效時文字會重新出現）。`buttons.mjs`（T36：遊戲內每個按鈕都用 `.btn`，即 `index.html` 內唯一的按鈕來源，並在 320px 下顯示填色或邊框；戰敗後，重試按鈕在卡片上，並可在 320x568 及 320x640 點按）。`series-label.test.mjs`（系列總名定案，Hector 2026-11-30：title、og/twitter title、manifest name/description 及兩份 README 都是系列名在前；只檢查 repo 檔案，不接受 `--url`）。每個測試都接受 `--url https://starbreaker.dawnstudio.app/`，用來檢查 live 網站。
 
 **存檔豁免：** 本作為 run 制，局與局之間不帶任何貨幣或收藏，故不設進度存檔；只存設定、最佳戰績及禮包擁有權（`starbreaker-pack`，三件純外觀）。`tests/pack.mjs` 守住：一局完結後如多存任何東西即 FAIL。
+
+**首課：** 未有紀錄的玩家，第一波經共用 [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js) 學移動、破、避開。期間場上最多 `TEACH_MAX` 隻獸，與提示條所印數字相同。測試：`tests/first-lesson.mjs`。

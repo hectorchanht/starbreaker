@@ -89,6 +89,7 @@ for (const lang of ["zh", "en", "ja", "ko"]) {
   const page = await open("zh");
   await page.tap("#startBtn"); await page.waitForTimeout(500);
   const g = await page.evaluate(() => {
+    TEACH.finish();   // the lesson never outlives wave 1
     S.enemies = []; S.toSpawn = 146; S.wave = 35; S.kills = 1284; S.combo = 128; S.runTime = 3599; S.hp = 100; S.comboT = 9; document.getElementById("waveNum").textContent = 35; syncHud();
     const st = document.createElement("style"); st.textContent = "*{pointer-events:auto!important}"; document.head.append(st);
     const skip = new Set(["vig", "hurt"]); let on = 0, n = 0;
